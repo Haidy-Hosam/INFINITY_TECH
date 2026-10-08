@@ -1,4 +1,4 @@
-package com.INFINITY_TECH.INFINITY_TECH.Entity;
+package com.INFINITY_TECH.INFINITY_TECH.entity;
 
 import jakarta.persistence.Embeddable;
 import lombok.EqualsAndHashCode;
@@ -14,7 +14,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @EqualsAndHashCode
-public class ProjectTagId implements Serializable {
+public class ProjectLikeId implements Serializable {
+    private UUID userId;
     private UUID projectId;
-    private UUID tagId;
 }

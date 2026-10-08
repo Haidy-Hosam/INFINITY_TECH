@@ -1,4 +1,4 @@
-package com.INFINITY_TECH.INFINITY_TECH.Entity;
+package com.INFINITY_TECH.INFINITY_TECH.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -10,11 +10,11 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "categories")
+@Table(name = "tags")
 @Getter
 @Setter
 @NoArgsConstructor
-public class Category {
+public class Tag {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -22,9 +22,6 @@ public class Category {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
-    @Column(columnDefinition = "TEXT")
-    private String description;
-
-    @OneToMany(mappedBy = "category")
-    private List<Project> projects = new ArrayList<>();
+    @OneToMany(mappedBy = "tag")
+    private List<ProjectTag> projectTags = new ArrayList<>();
 }

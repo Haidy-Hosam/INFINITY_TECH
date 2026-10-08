@@ -1,6 +1,6 @@
-package com.INFINITY_TECH.INFINITY_TECH.Entity;
+package com.INFINITY_TECH.INFINITY_TECH.entity;
 
-import com.INFINITY_TECH.INFINITY_TECH.Entity.Enum.Role;
+import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

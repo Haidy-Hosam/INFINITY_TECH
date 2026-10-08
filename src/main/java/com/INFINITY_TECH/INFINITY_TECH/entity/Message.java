@@ -1,4 +1,4 @@
-package com.INFINITY_TECH.INFINITY_TECH.Entity;
+package com.INFINITY_TECH.INFINITY_TECH.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -9,29 +9,28 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "comments")
+@Table(name = "messages")
 @Getter
 @Setter
 @NoArgsConstructor
-public class Comment {
+public class Message {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @JoinColumn(name = "sender_id", nullable = false)
+    private User sender;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "project_id", nullable = false)
-    private Project project;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_comment_id")
-    private Comment parentComment;
+    @JoinColumn(name = "receiver_id", nullable = false)
+    private User receiver;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
+
+    @Column(name = "is_read", nullable = false)
+    private boolean read;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

@@ -1,4 +1,4 @@
-package com.INFINITY_TECH.INFINITY_TECH.Entity;
+package com.INFINITY_TECH.INFINITY_TECH.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
