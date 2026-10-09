@@ -32,7 +32,7 @@ public class GlobalExceptionResponse {
                 .getFieldErrors()
                 .stream()
                 .map(error -> new GlobalResponse.ErrorItem(
-                        error.getField() + " " + error.getDefaultMessage()
+                        error.getDefaultMessage()
                 ))
                 .toList();
 
