@@ -1,6 +1,7 @@
 package com.INFINITY_TECH.INFINITY_TECH.controller;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.LoginRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.RefreshTokenDTO;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.SignupRequest;
 import com.INFINITY_TECH.INFINITY_TECH.service.AuthService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.GlobalResponse;
@@ -24,8 +25,11 @@ public class AuthController {
         return new GlobalResponse<>("SignUp Successfully");
     }
     @PostMapping("/login")
-    public GlobalResponse<String> login(@RequestBody @Valid LoginRequest loginRequest){
-        userAccountService.login(loginRequest);
-        return new GlobalResponse<>("Login Successfully");
+    public GlobalResponse<?> login(@RequestBody @Valid LoginRequest loginRequest){
+        return userAccountService.login(loginRequest);
+    }
+    @PostMapping("/refresh")
+    public GlobalResponse<?> refresh(@RequestBody @Valid RefreshTokenDTO refreshTokenDTO){
+        return userAccountService.renewRefreshToken(refreshTokenDTO);
     }
 }

@@ -1,0 +1,110 @@
+package com.INFINITY_TECH.INFINITY_TECH.service;
+
+import com.INFINITY_TECH.INFINITY_TECH.shared.CustomResponseException;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.stereotype.Service;
+import com.INFINITY_TECH.INFINITY_TECH.entity.RefreshToken;
+import com.INFINITY_TECH.INFINITY_TECH.entity.User;
+import com.INFINITY_TECH.INFINITY_TECH.repository.RefreshTokenRepo;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.Base64;
+
+@Service
+@RequiredArgsConstructor
+@Getter
+@Setter
+public class RefreshTokenService {
+    private final RefreshTokenRepo refreshTokenRepo;
+
+    @Value("${jwt.refresh-token-expiration}")
+    private long refreshTokenExpiration;
+
+    private final SecureRandom secureRandom = new SecureRandom();
+
+    private String generateRawToken() {
+        byte[] randomBytes = new byte[32];
+        secureRandom.nextBytes(randomBytes);
+
+        return Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(randomBytes);
+    }
+
+    //بتحسب SHA-256 Hash للتوكن الأصلي
+    String hashToken(String token) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(
+                    token.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+            );
+
+            return Base64.getEncoder().encodeToString(hash);
+
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(
+                    "SHA-256 is not available", e
+            );
+        }
+    }
+
+    @Transactional
+    public String generateRefreshToken(User user) {
+        String rawToken = generateRawToken();
+
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setUser(user);
+        refreshToken.setTokenHash(hashToken(rawToken));
+        refreshToken.setExpiryDate(
+                Instant.now().plusMillis(refreshTokenExpiration)
+        );
+        refreshToken.setRevoked(false);
+
+        refreshTokenRepo.save(refreshToken);
+
+        return rawToken;
+    }
+
+    @Transactional
+    public String renewRefreshToken(String rawToken) {
+        // 1. Hash the received token
+        String tokenHash = hashToken(rawToken);
+
+        //بنرفضها لو مش موجودة، أو منتهية الصلاحية، أو متلغية.
+        // 2. Find the token in the database
+        RefreshToken oldToken = refreshTokenRepo
+                .findByTokenHash(tokenHash)
+                .orElseThrow(() ->
+                        CustomResponseException.unauthorized(
+                                "Invalid refresh token"
+                        )
+                );
+
+        // 3. Check if the token was revoked
+        if (oldToken.isRevoked()) {
+            throw CustomResponseException.unauthorized(
+                    "Refresh token has been revoked"
+            );
+        }
+
+        // 4. Check if the token has expired
+        if (!oldToken.getExpiryDate().isAfter(Instant.now())) {
+            throw CustomResponseException.unauthorized(
+                    "Refresh token has expired"
+            );
+        }
+
+        // 5. Revoke the old token
+        oldToken.setRevoked(true);
+        refreshTokenRepo.save(oldToken);
+
+        // 6. Generate a new refresh token
+        return generateRefreshToken(oldToken.getUser());
+    }
+}
