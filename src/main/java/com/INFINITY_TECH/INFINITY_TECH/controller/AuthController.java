@@ -7,10 +7,7 @@ import com.INFINITY_TECH.INFINITY_TECH.service.AuthService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.GlobalResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -31,5 +28,9 @@ public class AuthController {
     @PostMapping("/refresh")
     public GlobalResponse<?> refresh(@RequestBody @Valid RefreshTokenDTO refreshTokenDTO){
         return userAccountService.renewRefreshToken(refreshTokenDTO);
+    }
+    @GetMapping("/all")
+    public String all(){
+        return "Done";
     }
 }

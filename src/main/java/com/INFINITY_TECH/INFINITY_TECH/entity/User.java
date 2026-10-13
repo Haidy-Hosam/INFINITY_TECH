@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -25,8 +24,8 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false, unique = true, length = 50)
-    private String username;
+    @Column(name = "username", nullable = false, unique = true, length = 50)
+    private String displayUsername;
 
     @Column(nullable = false, unique = true)
     private String email;
@@ -87,5 +86,9 @@ public class User implements UserDetails {
     @Override
     public String getUsername() {
         return email;
+    }
+    @Override
+    public boolean isEnabled() {
+        return active;
     }
 }

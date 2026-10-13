@@ -13,6 +13,9 @@ import com.INFINITY_TECH.INFINITY_TECH.repository.UserRepo;
 import com.INFINITY_TECH.INFINITY_TECH.security.JwtHelper;
 import com.INFINITY_TECH.INFINITY_TECH.shared.CustomResponseException;
 import com.INFINITY_TECH.INFINITY_TECH.shared.GlobalResponse;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,6 +29,7 @@ public class AuthService {
     private final JwtHelper jwtHelper;
     private final RefreshTokenService refreshTokenService;
     private final RefreshTokenRepo refreshTokenRepo;
+    private final AuthenticationManager authenticationManager;
 
     @Transactional
     public GlobalResponse<?> signUp(SignupRequest signupReq) {
@@ -37,7 +41,7 @@ public class AuthService {
                     "Email is already registered"
             );
         }
-        if (userRepo.existsByUsername(username)) {
+        if (userRepo.existsByDisplayUsername(username)) {
             throw CustomResponseException.conflict(
                     "This Username is already registered"
             );
@@ -45,30 +49,39 @@ public class AuthService {
 
         User newUser = new User();
         newUser.setEmail(email);
-        newUser.setUsername(username);
+        newUser.setDisplayUsername(username);
         newUser.setPasswordHash(passwordEncoder.encode(signupReq.password()));
         newUser.setRole(Role.USER);
         newUser.setActive(true);
 
         userRepo.save(newUser);
 
-        return new GlobalResponse<>(newUser);
+        return new GlobalResponse<>("");
     }
 
     @Transactional
     public GlobalResponse<?> login(LoginRequest loginRequest) {
         String email = loginRequest.email();
+        try {
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        loginRequest.email(),
+                        loginRequest.password()
+                )
+        );
+        }catch (AuthenticationException e) {
+                throw CustomResponseException.unauthorized(
+                        "Invalid email or password"
+                );
+        }
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> CustomResponseException.unauthorized(
                         "Invalid email or password"
                 ));
 
-        if (!passwordEncoder.matches(
-                loginRequest.password(),
-                user.getPasswordHash()) || !user.isActive()) {
-
+        if (!user.isActive()) {
             throw CustomResponseException.unauthorized(
-                    "Invalid email or password"
+                    "User account is inactive"
             );
         }
 
@@ -76,7 +89,7 @@ public class AuthService {
         String refreshToken = refreshTokenService.generateRefreshToken(user);
         LoginResponse loginResponse = new LoginResponse(
                 user.getId(),
-                user.getUsername(),
+                user.getDisplayUsername(),
                 user.getEmail(),
                 user.getRole(),
                 accessToken,

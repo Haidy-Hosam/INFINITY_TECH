@@ -1,6 +1,5 @@
 package com.INFINITY_TECH.INFINITY_TECH.security;
 
-import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -25,7 +24,7 @@ public class JwtHelper {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public boolean isTokenValid(String token, User user) {
+    public boolean isTokenValid(String token, UserDetails user) {
         try {
             Claims claims = extractAllClaims(token);
 
