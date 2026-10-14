@@ -23,7 +23,7 @@ public class CustomResponseException extends RuntimeException {
         return new CustomResponseException(message, HttpStatus.BAD_REQUEST);
     }
 
-    public static CustomResponseException conflict(String message) {
+    public static CustomResponseException duplicateResourceException(String message) {
         return new CustomResponseException(message, HttpStatus.CONFLICT);
     }
 

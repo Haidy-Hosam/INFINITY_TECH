@@ -37,12 +37,12 @@ public class AuthService {
         String username = signupReq.username().trim();
 
         if (userRepo.existsByEmail(email)) {
-            throw CustomResponseException.conflict(
+            throw CustomResponseException.duplicateResourceException(
                     "Email is already registered"
             );
         }
         if (userRepo.existsByDisplayUsername(username)) {
-            throw CustomResponseException.conflict(
+            throw CustomResponseException.duplicateResourceException(
                     "This Username is already registered"
             );
         }
