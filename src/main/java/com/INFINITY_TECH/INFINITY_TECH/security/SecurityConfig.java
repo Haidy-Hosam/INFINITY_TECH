@@ -28,7 +28,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/auth/signup",
                                 "/auth/login",
-                                "/auth/refresh"
+                                "/auth/refresh",
+                                "/projects",
+                                "/projects/{projectId}"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

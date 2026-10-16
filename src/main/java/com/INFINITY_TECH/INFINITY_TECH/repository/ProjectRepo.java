@@ -1,11 +1,27 @@
 package com.INFINITY_TECH.INFINITY_TECH.repository;
 
+import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
 @Repository
 public interface ProjectRepo extends JpaRepository<Project, UUID> {
+    @Modifying
+    @Query("""
+            UPDATE Project p
+            SET p.viewsCount = p.viewsCount + 1
+            WHERE p.id = :id
+              AND p.status = :status
+              AND p.deletedAt IS NULL
+            """)
+    int incrementViewsCount(
+            @Param("id") UUID id,
+            @Param("status") ProjectStatus status
+    );
 }
