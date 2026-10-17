@@ -1,5 +1,6 @@
 package com.INFINITY_TECH.INFINITY_TECH.service;
 
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,5 +96,11 @@ public class ProjectService {
                 project.getUpdatedAt(),
                 categoryInfo
         );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Project>  getMyProjects(UUID userId , int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return projectRepo.getMyProjects(userId , pageable);
     }
 }

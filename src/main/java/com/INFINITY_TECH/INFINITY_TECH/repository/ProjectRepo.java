@@ -2,6 +2,8 @@ package com.INFINITY_TECH.INFINITY_TECH.repository;
 
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -23,5 +25,14 @@ public interface ProjectRepo extends JpaRepository<Project, UUID> {
     int incrementViewsCount(
             @Param("id") UUID id,
             @Param("status") ProjectStatus status
+    );
+    @Query("""
+            SELECT p FROM Project p
+             WHERE p.user.id = :user_id
+                         
+            """)
+    Page<Project> getMyProjects(
+            @Param("user_id") UUID userId,
+            Pageable pageable
     );
 }
