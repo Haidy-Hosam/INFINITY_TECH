@@ -4,6 +4,7 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
+import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectRepo;
 import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectViewRepo;
 import com.INFINITY_TECH.INFINITY_TECH.shared.CustomResponseException;
@@ -26,6 +27,7 @@ public class ProjectService {
     private final ProjectRepo projectRepo;
     private final ProjectViewRepo projectViewRepo;
     private final EntityManager entityManager;
+    private final ProjectMapper projectMapper;
 
     @Transactional
     public Page<Project> allProjects(int page, int size) {
@@ -99,8 +101,9 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Project>  getMyProjects(UUID userId , int page, int size) {
+    public Page<ProjectResponse>  getMyProjects(UUID userId , int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        return projectRepo.getMyProjects(userId , pageable);
+        return projectRepo.getMyProjects(userId , pageable)
+                .map(projectMapper::toResponse);
     }
 }

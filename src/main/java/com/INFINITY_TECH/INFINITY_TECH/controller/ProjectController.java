@@ -105,57 +105,10 @@ public class ProjectController {
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getMyProjects(
             @AuthenticationPrincipal User currentUser,
             @RequestParam(defaultValue = "1") @Min(1) int page,
-            @RequestParam(defaultValue = "10")@Min(1) @Max(50) int size,
-            HttpServletRequest request) {
-        if (page < 1) {
-            throw new IllegalArgumentException("Page must be greater than or equal to 1");
-        }
-
-        if (size < 1) {
-            throw new IllegalArgumentException("Size must be greater than 0");
-        }
+            @RequestParam(defaultValue = "10")@Min(1) @Max(50) int size) {
         int zeroBasedPage = page - 1 ;
-        Page<Project> projects = projectService.getMyProjects(currentUser.getId() , zeroBasedPage ,size);
-
-        List<ProjectResponse> projectResponses = projects.getContent()
-                .stream()
-                .map(project -> new ProjectResponse(
-                        project.getId(),
-                        project.getTitle(),
-                        project.getSlug(),
-                        project.getDescription(),
-                        project.getThumbnailUrl(),
-                        project.getStatus().toString(),
-                        project.getViewsCount(),
-                        project.getCreatedAt(),
-                        project.getUpdatedAt(),
-                        project.getCategory() == null ? null :
-                                new ProjectResponse.CategoryInfo(
-                                        project.getCategory().getId(),
-                                        project.getCategory().getName(),
-                                        project.getCategory().getDescription()
-                                )
-                ))
-                .toList();
-
-
-        String baseUrl = request.getRequestURI().toString();
-        String nextUrl = projects.hasNext()?String.format("%s?page=%d&size=%d",baseUrl , page + 1 , size) : null ;
-        String previousUrl = projects.hasPrevious()?String.format("%s?page=%d&size=%d",baseUrl , page - 1 , size) : null ;
-
-        PaginatedResponse<ProjectResponse> paginatedResponse =
-                new PaginatedResponse<>(
-                        projectResponses,
-                        projects.getNumber(),
-                        projects.getTotalPages(),
-                        projects.getTotalElements(),
-                        projects.hasNext(),
-                        projects.hasPrevious(),
-                        nextUrl,
-                        previousUrl
-                );
-
-        return new GlobalResponse<>(paginatedResponse);
+        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId() , zeroBasedPage ,size);
+        return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 
     @PostMapping
