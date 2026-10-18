@@ -23,6 +23,8 @@ public class CorsConfig {
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );
 
+        config.setAllowCredentials(true);
+
         config.setAllowedHeaders(
                 List.of("Authorization", "Content-Type")
         );
