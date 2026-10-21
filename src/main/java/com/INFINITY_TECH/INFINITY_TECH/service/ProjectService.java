@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -101,9 +102,17 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProjectResponse>  getMyProjects(UUID userId , int page, int size) {
+    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        return projectRepo.getMyProjects(userId , pageable)
+        return projectRepo.getMyProjects(userId, pageable)
                 .map(projectMapper::toResponse);
+    }
+
+    @Transactional
+    public ProjectResponse getOneFromMyProjects(UUID userId, UUID projectId) {
+
+        Project project = projectRepo.getOneFromMyProjects(userId , projectId)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
+        return projectMapper.toResponse(project);
     }
 }

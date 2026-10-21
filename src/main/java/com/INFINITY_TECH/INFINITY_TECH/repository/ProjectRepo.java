@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -37,5 +38,16 @@ public interface ProjectRepo extends JpaRepository<Project, UUID> {
     Page<Project> getMyProjects(
             @Param("user_id") UUID userId,
             Pageable pageable
+    );
+
+
+    @Query("""
+            SELECT p FROM Project p
+            WHERE p.user.id = :user_id
+            AND p.id = :project_id
+            """)
+    Optional<Project> getOneFromMyProjects(
+            @Param("user_id") UUID userId,
+            @Param("project_id") UUID projectId
     );
 }
