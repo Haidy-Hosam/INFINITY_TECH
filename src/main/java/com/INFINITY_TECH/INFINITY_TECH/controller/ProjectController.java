@@ -2,11 +2,9 @@ package com.INFINITY_TECH.INFINITY_TECH.controller;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
-import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -31,27 +29,12 @@ public class ProjectController {
     private final ProjectService projectService;
 
     @GetMapping
-    public GlobalResponse<PaginatedResponse<Project>> getAllProjects(
+    public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "5") int size,
-            HttpServletRequest request) {
+            @RequestParam(defaultValue = "5") int size) {
         int zeroBasedPage = page - 1;
-        Page<Project> projects = projectService.allProjects(zeroBasedPage, size);
-        String baseUrl = request.getRequestURI().toString();
-        String nextUrl = projects.hasNext() ? String.format("%s?page=%d&size=%d", baseUrl, page + 1, size) : null;
-        String previousUrl = projects.hasPrevious() ? String.format("%s?page=%d&size=%d", baseUrl, page - 1, size) : null;
-
-        PaginatedResponse<Project> paginatedResponse = new PaginatedResponse<>(
-                projects.getContent(),
-                projects.getNumber(),
-                projects.getTotalPages(),
-                projects.getTotalElements(),
-                projects.hasNext(),
-                projects.hasPrevious(),
-                nextUrl,
-                previousUrl
-        );
-        return new GlobalResponse<>(paginatedResponse);
+        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size);
+        return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 
     @GetMapping("/{projectId}")

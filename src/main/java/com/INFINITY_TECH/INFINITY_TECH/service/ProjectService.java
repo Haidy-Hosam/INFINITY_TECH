@@ -28,9 +28,10 @@ public class ProjectService {
     private final ProjectMapper projectMapper;
 
     @Transactional
-    public Page<Project> allProjects(int page, int size) {
+    public Page<ProjectResponse> allProjects(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        return projectRepo.findAll(pageable);
+        return projectRepo.findAll(pageable)
+                .map(projectMapper::toResponse);
     }
 
     @Transactional
