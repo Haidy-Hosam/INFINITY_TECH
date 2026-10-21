@@ -1,4 +1,4 @@
-package com.INFINITY_TECH.INFINITY_TECH.shared;
+package com.INFINITY_TECH.INFINITY_TECH.shared.exception;
 
 import lombok.Getter;
 

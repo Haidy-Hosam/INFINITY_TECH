@@ -12,6 +12,7 @@ import org.mapstruct.ReportingPolicy;
 )
 
 public interface ProjectMapper {
+    // DTO             <-           Entity
     ProjectResponse toResponse(Project project);
 
     ProjectResponse.CategoryInfo toCategoryInfo(Category category);

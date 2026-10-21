@@ -1,24 +1,21 @@
 package com.INFINITY_TECH.INFINITY_TECH.service;
 
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectRepo;
 import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectViewRepo;
-import com.INFINITY_TECH.INFINITY_TECH.shared.CustomResponseException;
+import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
 
@@ -76,29 +73,7 @@ public class ProjectService {
             }
         }
         entityManager.refresh(project);
-
-        ProjectResponse.CategoryInfo categoryInfo = null;
-
-        if (project.getCategory() != null) {
-            categoryInfo = new ProjectResponse.CategoryInfo(
-                    project.getCategory().getId(),
-                    project.getCategory().getName(),
-                    project.getCategory().getDescription()
-            );
-        }
-
-        return new ProjectResponse(
-                project.getId(),
-                project.getTitle(),
-                project.getSlug(),
-                project.getDescription(),
-                project.getThumbnailUrl(),
-                project.getStatus().name(),
-                project.getViewsCount(),
-                project.getCreatedAt(),
-                project.getUpdatedAt(),
-                categoryInfo
-        );
+        return projectMapper.toResponse(project);
     }
 
     @Transactional(readOnly = true)
@@ -110,7 +85,6 @@ public class ProjectService {
 
     @Transactional
     public ProjectResponse getOneFromMyProjects(UUID userId, UUID projectId) {
-
         Project project = projectRepo.getOneFromMyProjects(userId , projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
         return projectMapper.toResponse(project);

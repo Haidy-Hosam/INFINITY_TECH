@@ -1,6 +1,6 @@
 package com.INFINITY_TECH.INFINITY_TECH.service;
 
-import com.INFINITY_TECH.INFINITY_TECH.shared.CustomResponseException;
+import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.stereotype.Service;

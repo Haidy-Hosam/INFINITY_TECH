@@ -5,7 +5,7 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
-import com.INFINITY_TECH.INFINITY_TECH.shared.GlobalResponse;
+import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

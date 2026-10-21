@@ -32,8 +32,8 @@ public interface ProjectRepo extends JpaRepository<Project, UUID> {
     @EntityGraph(attributePaths = "category")
     @Query("""
             SELECT p FROM Project p
-             WHERE p.user.id = :user_id
-                         
+            WHERE p.user.id = :user_id
+            AND p.deletedAt IS NULL
             """)
     Page<Project> getMyProjects(
             @Param("user_id") UUID userId,

@@ -4,7 +4,7 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.LoginRequest;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.RefreshTokenDTO;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.SignupRequest;
 import com.INFINITY_TECH.INFINITY_TECH.service.AuthService;
-import com.INFINITY_TECH.INFINITY_TECH.shared.GlobalResponse;
+import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

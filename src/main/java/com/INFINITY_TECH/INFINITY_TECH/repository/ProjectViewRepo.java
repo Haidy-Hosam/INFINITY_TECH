@@ -43,7 +43,7 @@ public interface ProjectViewRepo extends JpaRepository<ProjectView , UUID> {
     int recordVisitorView(
             @Param("viewId") UUID viewId,
             @Param("projectId") UUID projectId,
-            @Param("visitorId") UUID visitorId, /*N.JAVA*  -  *N.SQL*/
+            @Param("visitorId") UUID visitorId, // *N.SQL*  -   *N.JAVA* //
             @Param("viewedAt") Instant viewedAt
     );
 }
