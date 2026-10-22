@@ -1,8 +1,8 @@
 package com.INFINITY_TECH.INFINITY_TECH.service;
 
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.LoginRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.LoginRequestDTO;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.RefreshTokenDTO;
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.SignupRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.SignupRequestDTO;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.LoginResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.RefreshResponseDTO;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.Role;
@@ -32,7 +32,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     @Transactional
-    public GlobalResponse<?> signUp(SignupRequest signupReq) {
+    public GlobalResponse<?> signUp(SignupRequestDTO signupReq) {
         String email = signupReq.email();
         String username = signupReq.username().trim();
 
@@ -60,13 +60,13 @@ public class AuthService {
     }
 
     @Transactional
-    public GlobalResponse<?> login(LoginRequest loginRequest) {
-        String email = loginRequest.email();
+    public GlobalResponse<?> login(LoginRequestDTO loginRequestDTO) {
+        String email = loginRequestDTO.email();
         try {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        loginRequest.email(),
-                        loginRequest.password()
+                        loginRequestDTO.email(),
+                        loginRequestDTO.password()
                 )
         );
         }catch (AuthenticationException e) {

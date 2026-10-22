@@ -2,11 +2,10 @@ package com.INFINITY_TECH.INFINITY_TECH.DTOs.Request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 import java.util.Locale;
 
-public record LoginRequest(
+public record LoginRequestDTO(
     @Email(message = "Email must be valid")
     @NotBlank(message = "Email is required")
     String email,
@@ -14,7 +13,7 @@ public record LoginRequest(
     @NotBlank(message = "Password is required")
     String password
 ){
-    public LoginRequest {
+    public LoginRequestDTO {
         if (email != null) {
             email = email.trim().toLowerCase(Locale.ROOT);
         }

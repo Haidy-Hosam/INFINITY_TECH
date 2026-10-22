@@ -1,8 +1,8 @@
 package com.INFINITY_TECH.INFINITY_TECH.controller;
 
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.LoginRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.LoginRequestDTO;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.RefreshTokenDTO;
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.SignupRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.SignupRequestDTO;
 import com.INFINITY_TECH.INFINITY_TECH.service.AuthService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.validation.Valid;
@@ -17,13 +17,13 @@ public class AuthController {
     private final AuthService userAccountService;
 
     @PostMapping("/signup")
-    public GlobalResponse<String> signUp(@RequestBody @Valid SignupRequest signupReq ){
+    public GlobalResponse<String> signUp(@RequestBody @Valid SignupRequestDTO signupReq ){
         userAccountService.signUp(signupReq);
         return new GlobalResponse<>("SignUp Successfully");
     }
     @PostMapping("/login")
-    public GlobalResponse<?> login(@RequestBody @Valid LoginRequest loginRequest){
-        return userAccountService.login(loginRequest);
+    public GlobalResponse<?> login(@RequestBody @Valid LoginRequestDTO loginRequestDTO){
+        return userAccountService.login(loginRequestDTO);
     }
     @PostMapping("/refresh")
     public GlobalResponse<?> refresh(@RequestBody @Valid RefreshTokenDTO refreshTokenDTO){

@@ -1,18 +1,35 @@
 package com.INFINITY_TECH.INFINITY_TECH.controller;
 
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CategoryRequestDTO;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.CategoryResponseDTO;
+import com.INFINITY_TECH.INFINITY_TECH.entity.Category;
+import com.INFINITY_TECH.INFINITY_TECH.repository.CategoryRepo;
+import com.INFINITY_TECH.INFINITY_TECH.service.CategoryService;
+import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/categories")
+@RequiredArgsConstructor
 public class CategoriesController {
+    private final CategoryService categoryService;
+
     @GetMapping
-    public void allCategories(){
+    public GlobalResponse<List<CategoryResponseDTO>> allCategories(){
+        List<CategoryResponseDTO> categories = categoryService.getAllCategories();
+        return new GlobalResponse<>(categories);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping
-    public void addCategory(){
+//    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/addcategory")
+    public GlobalResponse<Category> addCategory(@Valid @RequestBody CategoryRequestDTO categoryDTO){
+        Category category = categoryService.addCategory(categoryDTO);
+        return new GlobalResponse<>(category);
     }
 
     @PreAuthorize("hasRole('ADMIN')")

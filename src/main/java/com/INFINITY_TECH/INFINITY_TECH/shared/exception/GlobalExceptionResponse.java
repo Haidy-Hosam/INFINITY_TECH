@@ -80,7 +80,6 @@ public class GlobalExceptionResponse {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<GlobalResponse<?>> handleDataIntegrityViolation(
             DataIntegrityViolationException ex) {
-
         List<GlobalResponse.ErrorItem> errors = List.of(
                 new GlobalResponse.ErrorItem(
                         "The request conflicts with existing data"
