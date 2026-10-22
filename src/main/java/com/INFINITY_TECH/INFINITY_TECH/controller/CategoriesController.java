@@ -25,7 +25,7 @@ public class CategoriesController {
         return new GlobalResponse<>(categories);
     }
 
-//    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/addcategory")
     public GlobalResponse<Category> addCategory(@Valid @RequestBody CategoryRequestDTO categoryDTO){
         Category category = categoryService.addCategory(categoryDTO);
