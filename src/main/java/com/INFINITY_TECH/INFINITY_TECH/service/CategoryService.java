@@ -27,6 +27,7 @@ public class CategoryService {
                 .toList();
     }
 
+    @Transactional
     public Category addCategory(CategoryRequestDTO categoryDTO) {
         Category category = categoryMapper.toEntity(categoryDTO);
         return categoryRepo.save(category);
@@ -37,8 +38,16 @@ public class CategoryService {
         Category category = categoryRepo.findById(categoryId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("Category not found"));
 
-        categoryMapper.updateCategory(categoryDTO , category);
+        categoryMapper.updateCategory(categoryDTO, category);
         Category updatedCategory = categoryRepo.save(category);
         return categoryMapper.toResponse(updatedCategory);
+    }
+
+    @Transactional
+    public void deleteCategory(UUID categoryId) {
+        Category category = categoryRepo.findById(categoryId)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("Category not found"));
+
+        categoryRepo.delete(category);
     }
 }

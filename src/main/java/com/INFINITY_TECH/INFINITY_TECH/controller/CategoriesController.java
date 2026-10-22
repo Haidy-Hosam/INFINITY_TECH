@@ -44,7 +44,9 @@ public class CategoriesController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping
-    public void deleteCategory() {
+    @DeleteMapping("/{categoryId}")
+    public GlobalResponse<String> deleteCategory(@PathVariable UUID categoryId) {
+        categoryService.deleteCategory(categoryId);
+        return new GlobalResponse<>("Category deleted successfully");
     }
 }
