@@ -12,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/categories")
@@ -20,25 +21,30 @@ public class CategoriesController {
     private final CategoryService categoryService;
 
     @GetMapping
-    public GlobalResponse<List<CategoryResponseDTO>> allCategories(){
+    public GlobalResponse<List<CategoryResponseDTO>> allCategories() {
         List<CategoryResponseDTO> categories = categoryService.getAllCategories();
         return new GlobalResponse<>(categories);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/addcategory")
-    public GlobalResponse<Category> addCategory(@Valid @RequestBody CategoryRequestDTO categoryDTO){
+    public GlobalResponse<Category> addCategory(@Valid @RequestBody CategoryRequestDTO categoryDTO) {
         Category category = categoryService.addCategory(categoryDTO);
         return new GlobalResponse<>(category);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping
-    public void editCategory(){
+    @PutMapping("/editcategory/{categoryId}")
+    public GlobalResponse<CategoryResponseDTO> editCategory(
+            @PathVariable UUID categoryId,
+            @Valid @RequestBody CategoryRequestDTO categoryDTO) {
+
+        CategoryResponseDTO categoryResponse = categoryService.editCategory(categoryId , categoryDTO);
+        return new GlobalResponse<>(categoryResponse);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping
-    public void deleteCategory(){
+    public void deleteCategory() {
     }
 }
