@@ -31,8 +31,8 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/signup", "/auth/login", "/auth/refresh").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}", "/categories").permitAll()
                         .requestMatchers(HttpMethod.GET, "/projects/my-projects/{projectId}", "/projects/my-projects").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}", "/categories").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
