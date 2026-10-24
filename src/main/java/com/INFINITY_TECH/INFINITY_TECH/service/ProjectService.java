@@ -1,9 +1,14 @@
 package com.INFINITY_TECH.INFINITY_TECH.service;
 
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
+import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectFileType;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
+import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
+import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectFileMapper;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
+import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectFileRepo;
 import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectRepo;
 import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectViewRepo;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
@@ -14,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -26,6 +32,9 @@ public class ProjectService {
     private final ProjectViewRepo projectViewRepo;
     private final EntityManager entityManager;
     private final ProjectMapper projectMapper;
+    private final ProjectFileMapper projectfileMapper;
+    private final ProjectFileRepo projectFileRepo;
+    private final FileStorageService fileStorageService;
 
     @Transactional
     public Page<ProjectResponse> allProjects(int page, int size) {
@@ -89,5 +98,42 @@ public class ProjectService {
         Project project = projectRepo.getOneFromMyProjects(userId , projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
         return projectMapper.toResponse(project);
+    }
+
+
+
+
+
+
+
+
+
+    @Transactional
+    public ProjectFileResponse upload(UUID userId, UUID projectId, MultipartFile file) {
+        Project project = projectRepo.getOneFromMyProjects(userId, projectId)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
+
+        FileStorageService.StoredFile stored = fileStorageService.store(file);
+        try {
+            long count = projectFileRepo.countByProjectIdAndFileType(projectId, stored.type());
+            if (count >= stored.type().getMaxPerProject()) {
+                throw CustomResponseException.badRequest(
+                        "Maximum " + stored.type().getMaxPerProject()
+                                + " " + stored.type() + " files per project");
+            }
+
+            ProjectFile projectFile = projectfileMapper.toEntity(project, stored);
+            projectFile = projectFileRepo.save(projectFile);
+
+            if (stored.type() == ProjectFileType.IMAGE && project.getThumbnailUrl() == null) {
+                project.setThumbnailUrl("/files/" + projectFile.getId());
+            }
+
+            return projectfileMapper.toResponse(projectFile);
+
+        } catch (RuntimeException e) {
+            fileStorageService.deleteQuietly(stored.relativePath());
+            throw e;
+        }
     }
 }

@@ -1,0 +1,26 @@
+package com.INFINITY_TECH.INFINITY_TECH.mapper;
+
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
+import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
+import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
+import com.INFINITY_TECH.INFINITY_TECH.service.FileStorageService;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
+public interface ProjectFileMapper {
+
+    @Mapping(target = "url", expression = "java(\"/files/\" + file.getId())")
+    ProjectFileResponse toResponse(ProjectFile file);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "project", source = "project")
+    @Mapping(target = "fileName", source = "stored.storedName")
+    @Mapping(target = "filePath", source = "stored.relativePath")
+    @Mapping(target = "originalName", source = "stored.originalName")
+    @Mapping(target = "fileType", source = "stored.type")
+    @Mapping(target = "mimeType", source = "stored.mimeType")
+    @Mapping(target = "size", source = "stored.size")
+    ProjectFile toEntity(Project project, FileStorageService.StoredFile stored);
+}

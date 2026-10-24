@@ -1,5 +1,6 @@
 package com.INFINITY_TECH.INFINITY_TECH.entity;
 
+import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectFileType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,8 +29,15 @@ public class ProjectFile {
     @Column(name = "file_path", nullable = false)
     private String filePath;
 
-    @Column(name = "file_type", nullable = false, length = 100)
-    private String fileType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "file_type", nullable = false, length = 20)
+    private ProjectFileType fileType;
+
+    @Column(name = "original_name", nullable = false)
+    private String originalName;
+
+    @Column(name = "content_type", nullable = false, length = 100)
+    private String mimeType;
 
     @Column(nullable = false)
     private long size;

@@ -45,6 +45,7 @@ public interface ProjectRepo extends JpaRepository<Project, UUID> {
             SELECT p FROM Project p
             WHERE p.user.id = :user_id
             AND p.id = :project_id
+            AND p.deletedAt IS NULL
             """)
     Optional<Project> getOneFromMyProjects(
             @Param("user_id") UUID userId,

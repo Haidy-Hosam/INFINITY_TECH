@@ -1,6 +1,7 @@
 package com.INFINITY_TECH.INFINITY_TECH.controller;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
@@ -9,6 +10,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +21,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
+import org.springframework.web.multipart.MultipartFile;
 
 
 @RestController
@@ -51,7 +54,7 @@ public class ProjectController {
         if (currentUser != null) {
             userId = currentUser.getId();
         } else {
-            if (visitorId == null || !isValidUuid(visitorId)) {
+            if (!isValidUuid(visitorId)) {
                 visitorId = UUID.randomUUID().toString();
                 ResponseCookie cookie = ResponseCookie.from(
                                 "visitorId", visitorId)
@@ -105,6 +108,16 @@ public class ProjectController {
 
     @PostMapping
     public void addProject() {
+    }
+
+    @PostMapping(value = "/{projectId}/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public GlobalResponse<ProjectFileResponse> uploadFile(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable UUID projectId,
+            @RequestParam("file") MultipartFile file) {
+        ProjectFileResponse response =
+                projectService.upload(currentUser.getId(), projectId, file);
+        return new GlobalResponse<>(response);
     }
 
     @PutMapping
