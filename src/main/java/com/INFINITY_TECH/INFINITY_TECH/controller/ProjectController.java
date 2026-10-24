@@ -1,11 +1,13 @@
 package com.INFINITY_TECH.INFINITY_TECH.controller;
 
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -107,7 +109,10 @@ public class ProjectController {
     }
 
     @PostMapping
-    public void addProject() {
+    public GlobalResponse<ProjectResponse> addProject(
+            @AuthenticationPrincipal User currentUser,
+            @Valid @RequestBody CreateProjectRequest request) {
+        return new GlobalResponse<>(projectService.addProject(currentUser.getId(), request));
     }
 
     @PostMapping(value = "/{projectId}/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

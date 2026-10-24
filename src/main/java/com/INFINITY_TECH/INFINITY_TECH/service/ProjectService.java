@@ -1,16 +1,16 @@
 package com.INFINITY_TECH.INFINITY_TECH.service;
 
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
+import com.INFINITY_TECH.INFINITY_TECH.entity.Category;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectFileType;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectFileMapper;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
-import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectFileRepo;
-import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectRepo;
-import com.INFINITY_TECH.INFINITY_TECH.repository.ProjectViewRepo;
+import com.INFINITY_TECH.INFINITY_TECH.repository.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -37,7 +38,8 @@ public class ProjectService {
     private final ProjectFileRepo projectFileRepo;
     private final FileStorageService fileStorageService;
     private final FileHashService fileHashService;
-
+    private final CategoryRepo categoryRepo;
+    private final UserRepo userRepo;
 
     @Transactional
     public Page<ProjectResponse> allProjects(int page, int size) {
@@ -103,7 +105,29 @@ public class ProjectService {
         return projectMapper.toResponse(project);
     }
 
+    @Transactional
+    public ProjectResponse addProject(UUID userId, CreateProjectRequest request) {
+        Category category = categoryRepo.findById(request.categoryId())
+                .orElseThrow(() -> CustomResponseException.badRequest("Category not found"));
 
+        Project project = projectMapper.toEntity(request);
+        project.setUser(userRepo.getReferenceById(userId));
+        project.setCategory(category);
+        project.setSlug(generateSlug(request.title()));
+        project.setStatus(ProjectStatus.DRAFT);
+
+        return projectMapper.toResponse(projectRepo.save(project));
+    }
+
+    private String generateSlug(String title) {
+        String base = Normalizer.normalize(title, Normalizer.Form.NFD)
+                .replaceAll("[^\\p{ASCII}]", "")
+                .toLowerCase()
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("(^-|-$)", "");
+        if (base.isBlank()) base = "project";
+        return base + "-" + UUID.randomUUID().toString().substring(0, 8);
+    }
     @Transactional
     public ProjectFileResponse upload(UUID userId, UUID projectId, MultipartFile file) {
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
