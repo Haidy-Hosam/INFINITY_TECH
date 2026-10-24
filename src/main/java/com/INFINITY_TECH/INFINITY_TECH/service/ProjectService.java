@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,6 +36,8 @@ public class ProjectService {
     private final ProjectFileMapper projectfileMapper;
     private final ProjectFileRepo projectFileRepo;
     private final FileStorageService fileStorageService;
+    private final FileHashService fileHashService;
+
 
     @Transactional
     public Page<ProjectResponse> allProjects(int page, int size) {
@@ -95,17 +98,10 @@ public class ProjectService {
 
     @Transactional
     public ProjectResponse getOneFromMyProjects(UUID userId, UUID projectId) {
-        Project project = projectRepo.getOneFromMyProjects(userId , projectId)
+        Project project = projectRepo.getOneFromMyProjects(userId, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
         return projectMapper.toResponse(project);
     }
-
-
-
-
-
-
-
 
 
     @Transactional
@@ -113,19 +109,43 @@ public class ProjectService {
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
 
-        FileStorageService.StoredFile stored = fileStorageService.store(file);
-        try {
-            long count = projectFileRepo.countByProjectIdAndFileType(projectId, stored.type());
-            if (count >= stored.type().getMaxPerProject()) {
-                throw CustomResponseException.badRequest(
-                        "Maximum " + stored.type().getMaxPerProject()
-                                + " " + stored.type() + " files per project");
-            }
+        ProjectFileType type = fileStorageService.validate(file);
+        String fileHash = fileHashService.calculateSha256(file);
 
+        boolean alreadyExists =
+                projectFileRepo.existsByProject_IdAndFileHash(
+                        projectId,
+                        fileHash
+                );
+
+        if (alreadyExists) {
+            throw new CustomResponseException(
+                    "This file has already been uploaded to this project",
+                    HttpStatus.CONFLICT
+            );
+        }
+        long count = projectFileRepo.countByProjectIdAndFileType(
+                projectId,
+                type
+        );
+        if (count >= type.getMaxPerProject()) {
+            throw CustomResponseException.badRequest(
+                    "Maximum " + type.getMaxPerProject()
+                            + " " + type + " files per project"
+            );
+        }
+
+        FileStorageService.StoredFile stored = fileStorageService.store(file);
+
+        try {
             ProjectFile projectFile = projectfileMapper.toEntity(project, stored);
+            projectFile.setFileHash(fileHash);
+
             projectFile = projectFileRepo.save(projectFile);
 
-            if (stored.type() == ProjectFileType.IMAGE && project.getThumbnailUrl() == null) {
+            if (stored.type() == ProjectFileType.IMAGE
+                    && project.getThumbnailUrl() == null) {
+
                 project.setThumbnailUrl("/files/" + projectFile.getId());
             }
 

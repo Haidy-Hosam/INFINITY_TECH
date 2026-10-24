@@ -10,7 +10,13 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "project_files")
+@Table(name = "project_files",
+    uniqueConstraints = {
+            @UniqueConstraint(
+                    name = "uk_project_files_project_hash",
+                    columnNames = {"project_id", "file_hash"}
+            )
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -41,6 +47,9 @@ public class ProjectFile {
 
     @Column(nullable = false)
     private long size;
+
+    @Column(name = "file_hash", nullable = false, length = 64)
+    private String fileHash;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

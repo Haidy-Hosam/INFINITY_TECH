@@ -55,49 +55,84 @@ public class FileStorageService {
             long size
     ) {}
 
-    public StoredFile store(MultipartFile file) {
+    public ProjectFileType validate(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw CustomResponseException.badRequest("File is empty");
         }
 
         String originalName = cleanName(file.getOriginalFilename());
         String ext = extensionOf(originalName);
+
         ProjectFileType type = EXTENSIONS.get(ext);
+
         if (type == null) {
             throw CustomResponseException.badRequest(
-                    "Unsupported file type. Allowed: jpg, png, webp, pdf, stl");
+                    "Unsupported file type. Allowed: jpg, png, webp, pdf, stl"
+            );
         }
 
         if (file.getSize() > type.getMaxSize()) {
             throw CustomResponseException.badRequest(
-                    type + " files must not exceed " + type.getMaxSize() / 1024 / 1024 + " MB");
+                    type + " files must not exceed "
+                            + type.getMaxSize() / 1024 / 1024 + " MB"
+            );
+        }
+
+        try (InputStream in = file.getInputStream()) {
+            byte[] head = in.readNBytes(1024);
+
+            if (!contentMatches(type, ext, head, file.getSize())) {
+                throw CustomResponseException.badRequest(
+                        "File content does not match its extension"
+                );
+            }
+
+        } catch (IOException e) {
+            throw new CustomResponseException(
+                    "Could not validate file",
+                    HttpStatus.INTERNAL_SERVER_ERROR
+            );
+        }
+
+        return type;
+    }
+
+    public StoredFile store(MultipartFile file) {
+        ProjectFileType type = validate(file);
+
+        String originalName = cleanName(file.getOriginalFilename());
+        String ext = extensionOf(originalName);
+        String storedName = UUID.randomUUID() + "." + ext;
+
+        Path dir = root.resolve(type.getFolder()).normalize();
+        Path target = dir.resolve(storedName).normalize();
+
+        if (!dir.startsWith(root) || !target.startsWith(dir)) {
+            throw CustomResponseException.badRequest("Invalid file path");
         }
 
         try {
-            byte[] head;
-            try (InputStream in = file.getInputStream()) {
-                head = in.readNBytes(1024);
-            }
-            if (!contentMatches(type, ext, head, file.getSize())) {
-                throw CustomResponseException.badRequest("File content does not match its extension");
-            }
-
-            String storedName = UUID.randomUUID() + "." + ext;
-            Path dir = root.resolve(type.getFolder()).normalize();
             Files.createDirectories(dir);
-            Path target = dir.resolve(storedName).normalize();
-            if (!target.startsWith(dir)) {
-                throw CustomResponseException.badRequest("Invalid file name");
-            }
             try (InputStream in = file.getInputStream()) {
                 Files.copy(in, target);
             }
 
-            return new StoredFile(type, storedName, type.getFolder() + "/" + storedName,
-                    originalName, MIME_TYPES.get(ext), file.getSize());
+            return new StoredFile(
+                    type,
+                    storedName,
+                    type.getFolder() + "/" + storedName,
+                    originalName,
+                    MIME_TYPES.get(ext),
+                    file.getSize()
+            );
 
         } catch (IOException e) {
-            throw new CustomResponseException("Could not store file", HttpStatus.INTERNAL_SERVER_ERROR);
+            deleteQuietly(type.getFolder() + "/" + storedName);
+
+            throw new CustomResponseException(
+                    "Could not store file",
+                    HttpStatus.INTERNAL_SERVER_ERROR
+            );
         }
     }
 

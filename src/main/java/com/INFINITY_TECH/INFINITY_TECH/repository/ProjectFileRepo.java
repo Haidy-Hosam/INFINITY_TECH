@@ -10,4 +10,8 @@ import java.util.UUID;
 @Repository
 public interface ProjectFileRepo extends JpaRepository<ProjectFile, UUID> {
     long countByProjectIdAndFileType(UUID projectId, ProjectFileType fileType);
+    boolean existsByProject_IdAndFileHash(
+            UUID projectId,
+            String fileHash
+    );
 }
