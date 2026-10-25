@@ -19,7 +19,7 @@
 
 **INFINITY_TECH** is the REST backend for a project‑sharing and showcase platform — think of it as a place where creators publish their work (with images, PDFs, and even 3D `STL` model files), organize it by category, and grow an audience through tracked views. It ships with a complete authentication layer (JWT access + rotating refresh tokens, Argon2 password hashing), role‑based authorization, a secure file‑upload pipeline with magic‑number validation, and a clean, layered architecture.
 
-This repository contains the **API server only**. It is designed to pair with a separate frontend (CORS is preconfigured for a Vite dev server at `http://localhost:5173`).
+This repository contains the **API server only**. It is designed to pair with a separate frontend (CORS is preconfigured for a Vite).
 
 ---
 
@@ -358,111 +358,6 @@ Key design notes:
 
 ---
 
-## Getting Started
-
-### Prerequisites
-
-- **JDK 22** or later
-- **Maven 3.9+** (or use the bundled `mvnw` wrapper)
-- **PostgreSQL 14+** running and reachable
-- A base64‑encoded HMAC secret for JWT signing (at least 256 bits)
-
-### 1. Clone the repository
-
-```bash
-git clone <repo-url>
-cd INFINITY_TECH
-```
-
-### 2. Configure environment variables
-
-The application reads all secrets from environment variables. Create them before starting:
-
-| Variable | Required | Description |
-| --- | --- | --- |
-| `DB_URL` | Yes | JDBC URL, e.g. `jdbc:postgresql://localhost:5432/infinity_tech` |
-| `DB_USERNAME` | Yes | PostgreSQL username |
-| `DB_PASSWORD` | Yes | PostgreSQL password |
-| `JWT_SECRET` | Yes | Base64‑encoded HMAC signing key for JWTs |
-| `UPLOAD_DIR` | Yes | Absolute path for uploaded file storage |
-| `ADMIN_EMAIL` | No | Email for the seeded admin account |
-| `ADMIN_PASSWORD` | No | Password for the seeded admin account |
-
-Example (Windows / cmd):
-```cmd
-set DB_URL=jdbc:postgresql://localhost:5432/infinity_tech
-set DB_USERNAME=postgres
-set DB_PASSWORD=your_password
-set JWT_SECRET=your_base64_encoded_secret
-set UPLOAD_DIR=C:\infinity_tech_uploads
-set ADMIN_EMAIL=admin@example.com
-set ADMIN_PASSWORD=strong_admin_password
-```
-
-Example (Linux / macOS):
-```bash
-export DB_URL="jdbc:postgresql://localhost:5432/infinity_tech"
-export DB_USERNAME="postgres"
-export DB_PASSWORD="your_password"
-export JWT_SECRET="your_base64_encoded_secret"
-export UPLOAD_DIR="/var/infinity_tech_uploads"
-export ADMIN_EMAIL="admin@example.com"
-export ADMIN_PASSWORD="strong_admin_password"
-```
-
-> The admin seeder runs on application startup. If `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set and no matching user exists, an `ADMIN` account (username `admin`) is created automatically.
-
-### 3. Build & run
-
-Using the Maven wrapper:
-
-```bash
-# Windows
-mvnw.cmd spring-boot:run
-
-# Linux / macOS
-./mvnw spring-boot:run
-```
-
-Or build a JAR and run it:
-
-```bash
-./mvnw clean package
-java -jar target/INFINITY_TECH-0.0.1-SNAPSHOT.jar
-```
-
-The API will be available at `http://localhost:8080`.
-
-### 4. (Optional) Generate a JWT secret
-
-```bash
-# 256-bit base64-encoded secret
-openssl rand -base64 64
-```
-
----
-
-## Configuration Reference
-
-Key settings in `src/main/resources/application.properties`:
-
-| Property | Default | Description |
-| --- | --- | --- |
-| `spring.datasource.url` | `${DB_URL}` | JDBC connection URL |
-| `spring.jpa.hibernate.ddl-auto` | `update` | Hibernate schema management |
-| `spring.jpa.show-sql` | `true` | Log SQL statements (dev) |
-| `jwt.access-token-expiration` | `900000` (15 min) | Access token lifetime (ms) |
-| `jwt.refresh-token-expiration` | `604800000` (7 days) | Refresh token lifetime (ms) |
-| `app.admin.email` | `${ADMIN_EMAIL:}` | Seeded admin email |
-| `app.admin.password` | `${ADMIN_PASSWORD:}` | Seeded admin password |
-| `app.upload-dir` | `${UPLOAD_DIR}` | File storage root |
-| `spring.servlet.multipart.max-file-size` | `50MB` | Max single file size |
-| `spring.servlet.multipart.max-request-size` | `55MB` | Max total request size |
-
-CORS is configured in `CorsConfig` to allow the origin `http://localhost:5173` (a typical Vite dev frontend), standard HTTP methods, and `Authorization` + `Content-Type` headers with credentials.
-
----
-
 ## Roadmap
 
 The data model is broader than the currently exposed API. The following are **modeled as entities and repositories but not yet exposed** via controllers/services:
@@ -479,12 +374,6 @@ Also planned:
 - Project edit (`PUT`) and delete (`DELETE`) — currently stubs.
 - Populating `RefreshToken.deviceInfo` for per‑device session management.
 - Migrating schema management to Flyway/Liquibase for versioned migrations.
-
----
-
-## License
-
-This project is released under the **MIT License**. See the `LICENSE` file for details (add one if not yet present).
 
 ---
 
