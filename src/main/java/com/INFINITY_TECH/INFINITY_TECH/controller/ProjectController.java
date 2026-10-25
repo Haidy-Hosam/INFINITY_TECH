@@ -128,6 +128,12 @@ public class ProjectController {
         return new GlobalResponse<>(response);
     }
 
+    @PatchMapping("/{projectId}/publish")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeProjectStatus(@AuthenticationPrincipal User user, @PathVariable UUID projectId) {
+        projectService.changeProjectStatus( user.getId() , projectId);
+    }
+
     @PutMapping
     public void editProject() {
     }

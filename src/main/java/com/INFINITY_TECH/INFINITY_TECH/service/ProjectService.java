@@ -12,6 +12,7 @@ import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectFileMapper;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
+import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -160,7 +161,7 @@ public class ProjectService {
             );
         }
 
-        FileStorageService.StoredFile stored = fileStorageService.store(file , type);
+        FileStorageService.StoredFile stored = fileStorageService.store(file, type);
 
         try {
             ProjectFile projectFile = projectfileMapper.toEntity(project, stored);
@@ -179,5 +180,28 @@ public class ProjectService {
             fileStorageService.deleteQuietly(stored.relativePath());
             throw e;
         }
+    }
+
+    @Transactional
+    public void changeProjectStatus(UUID userId, UUID projectId) {
+        Project project = projectRepo.getOneFromMyProjects(userId, projectId)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
+        if (project.getStatus() != ProjectStatus.DRAFT) {
+            throw CustomResponseException.badRequest(
+                    "Only draft projects can be published"
+            );
+        }
+        boolean exists = projectFileRepo.existsByProjectIdAndType(
+                projectId,
+                ProjectFileType.STL
+        );
+
+        if (!exists) {
+            throw CustomResponseException.badRequest(
+                    "You must upload at least one STL file to publish the project"
+            );
+        }
+        project.setStatus(ProjectStatus.PUBLISHED);
+        projectRepo.save(project);
     }
 }

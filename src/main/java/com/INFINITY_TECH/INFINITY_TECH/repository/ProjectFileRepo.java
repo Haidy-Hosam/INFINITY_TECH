@@ -14,4 +14,8 @@ public interface ProjectFileRepo extends JpaRepository<ProjectFile, UUID> {
             UUID projectId,
             String fileHash
     );
+    boolean existsByProjectIdAndType(
+            UUID projectId,
+            ProjectFileType type
+    );
 }
