@@ -28,9 +28,12 @@ public class CategoryService {
     }
 
     @Transactional
-    public Category addCategory(CategoryRequestDTO categoryDTO) {
+    public CategoryResponseDTO addCategory(CategoryRequestDTO categoryDTO) {
         Category category = categoryMapper.toEntity(categoryDTO);
-        return categoryRepo.save(category);
+
+        Category savedCategory = categoryRepo.save(category);
+
+        return categoryMapper.toResponse(savedCategory);
     }
 
     @Transactional
