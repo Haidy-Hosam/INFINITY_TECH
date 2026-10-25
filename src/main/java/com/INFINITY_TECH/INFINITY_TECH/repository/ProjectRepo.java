@@ -16,6 +16,9 @@ import java.util.UUID;
 
 @Repository
 public interface ProjectRepo extends JpaRepository<Project, UUID> {
+    @EntityGraph(attributePaths = "category")
+    Page<Project> findByStatusAndDeletedAtIsNull(ProjectStatus status, Pageable pageable);
+
     @Modifying
     @Query("""
             UPDATE Project p

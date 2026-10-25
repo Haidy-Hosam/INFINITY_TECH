@@ -44,7 +44,7 @@ public class ProjectService {
     @Transactional
     public Page<ProjectResponse> allProjects(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        return projectRepo.findAll(pageable)
+        return projectRepo.findByStatusAndDeletedAtIsNull(ProjectStatus.PUBLISHED, pageable)
                 .map(projectMapper::toResponse);
     }
 
@@ -128,6 +128,7 @@ public class ProjectService {
         if (base.isBlank()) base = "project";
         return base + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
+
     @Transactional
     public ProjectFileResponse upload(UUID userId, UUID projectId, MultipartFile file) {
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
@@ -165,8 +166,7 @@ public class ProjectService {
             ProjectFile projectFile = projectfileMapper.toEntity(project, stored);
             projectFile.setFileHash(fileHash);
 
-            projectFile = projectFileRepo.save(projectFile);
-
+            projectFileRepo.saveAndFlush(projectFile);
             if (stored.type() == ProjectFileType.IMAGE
                     && project.getThumbnailUrl() == null) {
 

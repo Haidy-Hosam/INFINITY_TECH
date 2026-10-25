@@ -15,6 +15,9 @@ public interface ProjectFileMapper {
     ProjectFileResponse toResponse(ProjectFile file);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "fileHash", ignore = true)
     @Mapping(target = "project", source = "project")
     @Mapping(target = "fileName", source = "stored.storedName")
     @Mapping(target = "filePath", source = "stored.relativePath")
