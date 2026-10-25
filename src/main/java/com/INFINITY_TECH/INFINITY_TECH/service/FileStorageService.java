@@ -97,9 +97,7 @@ public class FileStorageService {
         return type;
     }
 
-    public StoredFile store(MultipartFile file) {
-        ProjectFileType type = validate(file);
-
+    public StoredFile store(MultipartFile file , ProjectFileType type) {
         String originalName = cleanName(file.getOriginalFilename());
         String ext = extensionOf(originalName);
         String storedName = UUID.randomUUID() + "." + ext;

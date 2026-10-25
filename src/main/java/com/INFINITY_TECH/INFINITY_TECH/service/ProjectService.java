@@ -160,7 +160,7 @@ public class ProjectService {
             );
         }
 
-        FileStorageService.StoredFile stored = fileStorageService.store(file);
+        FileStorageService.StoredFile stored = fileStorageService.store(file , type);
 
         try {
             ProjectFile projectFile = projectfileMapper.toEntity(project, stored);
