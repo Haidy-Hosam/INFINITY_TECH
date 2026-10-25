@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
@@ -109,6 +110,7 @@ public class ProjectController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public GlobalResponse<ProjectResponse> addProject(
             @AuthenticationPrincipal User currentUser,
             @Valid @RequestBody CreateProjectRequest request) {
@@ -116,6 +118,7 @@ public class ProjectController {
     }
 
     @PostMapping(value = "/{projectId}/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public GlobalResponse<ProjectFileResponse> uploadFile(
             @AuthenticationPrincipal User currentUser,
             @PathVariable UUID projectId,

@@ -46,6 +46,9 @@ public class AuthService {
                     "This Username is already registered"
             );
         }
+        if ("admin".equalsIgnoreCase(username)) {
+            throw CustomResponseException.badRequest("This username is reserved");
+        }
 
         User newUser = new User();
         newUser.setEmail(email);
@@ -63,16 +66,16 @@ public class AuthService {
     public GlobalResponse<?> login(LoginRequestDTO loginRequestDTO) {
         String email = loginRequestDTO.email();
         try {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginRequestDTO.email(),
-                        loginRequestDTO.password()
-                )
-        );
-        }catch (AuthenticationException e) {
-                throw CustomResponseException.unauthorized(
-                        "Invalid email or password"
-                );
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequestDTO.email(),
+                            loginRequestDTO.password()
+                    )
+            );
+        } catch (AuthenticationException e) {
+            throw CustomResponseException.unauthorized(
+                    "Invalid email or password"
+            );
         }
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> CustomResponseException.unauthorized(
