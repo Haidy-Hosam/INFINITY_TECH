@@ -33,7 +33,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/signup", "/auth/login", "/auth/refresh").permitAll()
+                        .requestMatchers("/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/projects/my-projects/{projectId}", "/projects/my-projects").authenticated()
                         .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}", "/categories").permitAll()
                         .anyRequest().authenticated()
