@@ -29,6 +29,11 @@ public class AuthController {
     public GlobalResponse<?> refresh(@RequestBody @Valid RefreshTokenDTO refreshTokenDTO){
         return userAccountService.renewRefreshToken(refreshTokenDTO);
     }
+    @PostMapping("/logout")
+    public GlobalResponse<?> logout(@RequestBody @Valid RefreshTokenDTO refreshTokenDTO) {
+        userAccountService.logout(refreshTokenDTO);
+        return new GlobalResponse<>("Logged out successfully");
+    }
     @GetMapping("/all")
     public String all(){
         return "Done";

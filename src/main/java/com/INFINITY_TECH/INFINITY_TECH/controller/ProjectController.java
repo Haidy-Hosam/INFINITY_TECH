@@ -112,7 +112,7 @@ public class ProjectController {
     public GlobalResponse<ProjectResponse> addProject(
             @AuthenticationPrincipal User currentUser,
             @Valid @RequestBody CreateProjectRequest request) {
-        return new GlobalResponse<>(projectService.addProject(currentUser.getId(), request));
+        return new GlobalResponse<>(projectService.addMainDataProject(currentUser.getId(), request));
     }
 
     @PostMapping(value = "/{projectId}/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

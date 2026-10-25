@@ -37,7 +37,6 @@ public class RefreshTokenService {
                 .encodeToString(randomBytes);
     }
 
-    //بتحسب SHA-256 Hash للتوكن الأصلي
     String hashToken(String token) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -73,11 +72,7 @@ public class RefreshTokenService {
 
     @Transactional
     public String renewRefreshToken(String rawToken) {
-        // 1. Hash the received token
         String tokenHash = hashToken(rawToken);
-
-        //بنرفضها لو مش موجودة، أو منتهية الصلاحية، أو متلغية.
-        // 2. Find the token in the database
         RefreshToken oldToken = refreshTokenRepo
                 .findByTokenHash(tokenHash)
                 .orElseThrow(() ->
@@ -86,25 +81,56 @@ public class RefreshTokenService {
                         )
                 );
 
-        // 3. Check if the token was revoked
         if (oldToken.isRevoked()) {
             throw CustomResponseException.unauthorized(
                     "Refresh token has been revoked"
             );
         }
 
-        // 4. Check if the token has expired
         if (!oldToken.getExpiryDate().isAfter(Instant.now())) {
             throw CustomResponseException.unauthorized(
                     "Refresh token has expired"
             );
         }
 
-        // 5. Revoke the old token
         oldToken.setRevoked(true);
         refreshTokenRepo.save(oldToken);
 
-        // 6. Generate a new refresh token
         return generateRefreshToken(oldToken.getUser());
+    }
+
+    @Transactional
+    public void revokeRefreshToken(String rawToken) {
+
+        if (rawToken == null || rawToken.isBlank()) {
+            throw CustomResponseException.unauthorized(
+                    "Refresh token is required"
+            );
+        }
+
+        String tokenHash = hashToken(rawToken);
+
+        RefreshToken refreshToken = refreshTokenRepo
+                .findByTokenHash(tokenHash)
+                .orElseThrow(() ->
+                        CustomResponseException.unauthorized(
+                                "Invalid refresh token"
+                        )
+                );
+
+        if (refreshToken.isRevoked()) {
+            throw CustomResponseException.unauthorized(
+                    "Refresh token has already been revoked"
+            );
+        }
+
+        if (!refreshToken.getExpiryDate().isAfter(Instant.now())) {
+            throw CustomResponseException.unauthorized(
+                    "Refresh token has expired"
+            );
+        }
+
+        refreshToken.setRevoked(true);
+        refreshTokenRepo.save(refreshToken);
     }
 }

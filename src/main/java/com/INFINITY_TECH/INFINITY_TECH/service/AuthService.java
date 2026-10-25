@@ -120,4 +120,9 @@ public class AuthService {
 
         return new GlobalResponse<>(response);
     }
+
+    @Transactional
+    public void logout(RefreshTokenDTO request) {
+        refreshTokenService.revokeRefreshToken(request.refreshToken());
+    }
 }

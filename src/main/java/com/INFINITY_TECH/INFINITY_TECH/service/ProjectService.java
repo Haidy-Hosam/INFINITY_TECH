@@ -106,7 +106,7 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectResponse addProject(UUID userId, CreateProjectRequest request) {
+    public ProjectResponse addMainDataProject(UUID userId, CreateProjectRequest request) {
         Category category = categoryRepo.findById(request.categoryId())
                 .orElseThrow(() -> CustomResponseException.badRequest("Category not found"));
 
