@@ -5,15 +5,16 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
+import com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
+import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +23,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
 import java.util.UUID;
 
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.web.multipart.MultipartFile;
 
 
@@ -33,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Validated
 public class ProjectController {
     private final ProjectService projectService;
+    private final ProjectFileService projectfileService;
 
     @GetMapping
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
@@ -124,7 +124,7 @@ public class ProjectController {
             @PathVariable UUID projectId,
             @RequestParam("file") MultipartFile file) {
         ProjectFileResponse response =
-                projectService.upload(currentUser.getId(), projectId, file);
+                projectfileService.upload(currentUser.getId(), projectId, file);
         return new GlobalResponse<>(response);
     }
 
@@ -133,6 +133,14 @@ public class ProjectController {
     public void changeProjectStatus(@AuthenticationPrincipal User user, @PathVariable UUID projectId) {
         projectService.changeProjectStatus( user.getId() , projectId);
     }
+
+    @GetMapping("/files/{id}")
+    public ResponseEntity<Resource> getFile(
+            @PathVariable UUID id
+    ) {
+        return projectfileService.getFile(id);
+    }
+
 
     @PutMapping
     public void editProject() {

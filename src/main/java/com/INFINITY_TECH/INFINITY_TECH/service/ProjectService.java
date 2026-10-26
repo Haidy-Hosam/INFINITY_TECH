@@ -8,6 +8,7 @@ import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectFileType;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
+import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectFileMapper;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
@@ -15,14 +16,21 @@ import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.Normalizer;
 import java.time.Instant;
 import java.util.UUID;
@@ -35,10 +43,7 @@ public class ProjectService {
     private final ProjectViewRepo projectViewRepo;
     private final EntityManager entityManager;
     private final ProjectMapper projectMapper;
-    private final ProjectFileMapper projectfileMapper;
     private final ProjectFileRepo projectFileRepo;
-    private final FileStorageService fileStorageService;
-    private final FileHashService fileHashService;
     private final CategoryRepo categoryRepo;
     private final UserRepo userRepo;
 
@@ -131,58 +136,6 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectFileResponse upload(UUID userId, UUID projectId, MultipartFile file) {
-        Project project = projectRepo.getOneFromMyProjects(userId, projectId)
-                .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
-
-        ProjectFileType type = fileStorageService.validate(file);
-        String fileHash = fileHashService.calculateSha256(file);
-
-        boolean alreadyExists =
-                projectFileRepo.existsByProject_IdAndFileHash(
-                        projectId,
-                        fileHash
-                );
-
-        if (alreadyExists) {
-            throw new CustomResponseException(
-                    "This file has already been uploaded to this project",
-                    HttpStatus.CONFLICT
-            );
-        }
-        long count = projectFileRepo.countByProjectIdAndFileType(
-                projectId,
-                type
-        );
-        if (count >= type.getMaxPerProject()) {
-            throw CustomResponseException.badRequest(
-                    "Maximum " + type.getMaxPerProject()
-                            + " " + type + " files per project"
-            );
-        }
-
-        FileStorageService.StoredFile stored = fileStorageService.store(file, type);
-
-        try {
-            ProjectFile projectFile = projectfileMapper.toEntity(project, stored);
-            projectFile.setFileHash(fileHash);
-
-            projectFileRepo.saveAndFlush(projectFile);
-            if (stored.type() == ProjectFileType.IMAGE
-                    && project.getThumbnailUrl() == null) {
-
-                project.setThumbnailUrl("/files/" + projectFile.getId());
-            }
-
-            return projectfileMapper.toResponse(projectFile);
-
-        } catch (RuntimeException e) {
-            fileStorageService.deleteQuietly(stored.relativePath());
-            throw e;
-        }
-    }
-
-    @Transactional
     public void changeProjectStatus(UUID userId, UUID projectId) {
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
@@ -191,7 +144,7 @@ public class ProjectService {
                     "Only draft projects can be published"
             );
         }
-        boolean exists = projectFileRepo.existsByProjectIdAndType(
+        boolean exists = projectFileRepo.existsByProjectIdAndFileType(
                 projectId,
                 ProjectFileType.STL
         );
