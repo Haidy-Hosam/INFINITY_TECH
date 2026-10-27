@@ -2,6 +2,7 @@ package com.INFINITY_TECH.INFINITY_TECH.controller;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectDetailResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
@@ -44,7 +45,7 @@ public class ProjectController {
     }
 
     @GetMapping("/{projectId}")
-    public GlobalResponse<ProjectResponse> getOneProject(
+    public GlobalResponse<ProjectDetailResponse> getOneProject(
             @PathVariable UUID projectId,
             @AuthenticationPrincipal User currentUser,
             @CookieValue(value = "visitorId", required = false)
@@ -75,7 +76,7 @@ public class ProjectController {
             }
             visitorUuid = UUID.fromString(visitorId);
         }
-        ProjectResponse project = projectService.getOneProjects(projectId, userId, visitorUuid);
+        ProjectDetailResponse project = projectService.getOneProjects(projectId, userId, visitorUuid);
         return new GlobalResponse<>(project);
     }
 
@@ -102,10 +103,10 @@ public class ProjectController {
     }
 
     @GetMapping("/my-projects/{projectId}")
-    public GlobalResponse<ProjectResponse> getOneFromMyProjects(
+    public GlobalResponse<ProjectDetailResponse > getOneFromMyProjects(
             @AuthenticationPrincipal User currentUser,
             @PathVariable UUID projectId) {
-        ProjectResponse project = projectService.getOneFromMyProjects(currentUser.getId(), projectId);
+        ProjectDetailResponse  project = projectService.getOneFromMyProjects(currentUser.getId(), projectId);
         return new GlobalResponse<>(project);
     }
 

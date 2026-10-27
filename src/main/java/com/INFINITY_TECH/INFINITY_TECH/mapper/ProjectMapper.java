@@ -1,23 +1,31 @@
 package com.INFINITY_TECH.INFINITY_TECH.mapper;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.CategoryResponseDTO;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectDetailResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Category;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
+import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(
         componentModel = "spring",
-        unmappedTargetPolicy = ReportingPolicy.ERROR
+        unmappedTargetPolicy = ReportingPolicy.ERROR,
+        uses = ProjectFileMapper.class
 )
 
 public interface ProjectMapper {
     // DTO             <-           Entity
     ProjectResponse toResponse(Project project);
 
-    ProjectResponse.CategoryInfo toCategoryInfo(Category category);
+    CategoryResponseDTO toCategoryInfo(Category category);
+
+    ProjectDetailResponse toDetailResponse(Project project);
+
+    ProjectResponse.UserInfo toUserInfo(User user);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "user", ignore = true)

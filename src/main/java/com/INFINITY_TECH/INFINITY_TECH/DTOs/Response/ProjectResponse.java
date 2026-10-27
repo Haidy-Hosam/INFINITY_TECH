@@ -13,12 +13,13 @@ public record ProjectResponse(
         int viewsCount,
         Instant createdAt,
         Instant updatedAt,
-        CategoryInfo category
+        CategoryResponseDTO category,
+        UserInfo user
 ) {
 
-    public record CategoryInfo(
+    public record UserInfo(
             UUID id,
-            String name,
-            String description
+            String displayUsername,
+            String avatarUrl
     ) { }
 }

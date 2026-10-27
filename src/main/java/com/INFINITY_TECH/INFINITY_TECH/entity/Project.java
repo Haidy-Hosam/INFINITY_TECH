@@ -64,6 +64,7 @@ public class Project {
     private List<Comment> comments = new ArrayList<>();
 
     @OneToMany(mappedBy = "project" , fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OrderBy("createdAt ASC")
     private List<ProjectFile> files = new ArrayList<>();
 
     @OneToMany(mappedBy = "project")

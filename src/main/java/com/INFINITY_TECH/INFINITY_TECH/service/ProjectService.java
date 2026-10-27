@@ -1,6 +1,7 @@
 package com.INFINITY_TECH.INFINITY_TECH.service;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectDetailResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Category;
@@ -55,7 +56,7 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectResponse getOneProjects(UUID projectId, UUID userId, UUID visitorId) {
+    public ProjectDetailResponse getOneProjects(UUID projectId, UUID userId, UUID visitorId) {
         Project project = projectRepo.findById(projectId)
                 .filter(p ->
                         p.getStatus() == ProjectStatus.PUBLISHED
@@ -94,7 +95,7 @@ public class ProjectService {
             }
         }
         entityManager.refresh(project);
-        return projectMapper.toResponse(project);
+        return projectMapper.toDetailResponse(project);
     }
 
     @Transactional(readOnly = true)
@@ -105,10 +106,10 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectResponse getOneFromMyProjects(UUID userId, UUID projectId) {
+    public ProjectDetailResponse getOneFromMyProjects(UUID userId, UUID projectId) {
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
-        return projectMapper.toResponse(project);
+        return projectMapper.toDetailResponse(project);
     }
 
     @Transactional
