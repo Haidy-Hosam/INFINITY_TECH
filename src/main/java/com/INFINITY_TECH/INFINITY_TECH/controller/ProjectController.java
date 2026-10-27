@@ -138,9 +138,10 @@ public class ProjectController {
 
     @GetMapping("/files/{id}")
     public ResponseEntity<Resource> getFile(
+            @AuthenticationPrincipal User user,
             @PathVariable UUID id
     ) {
-        return projectfileService.getFile(id);
+        return projectfileService.getFile(id , user == null ? null : user.getId());
     }
 
 
@@ -152,7 +153,11 @@ public class ProjectController {
                 projectService.editProject(user.getId(), projectId, updateRequest));
     }
 
-    @DeleteMapping
-    public void deleteProject() {
+    @DeleteMapping("/{projectId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public GlobalResponse<?> deleteProject(@AuthenticationPrincipal User user,
+                              @PathVariable UUID projectId) {
+        projectService.deleteProject(user.getId(), projectId);
+        return new GlobalResponse<>("Project deleted successfully");
     }
 }

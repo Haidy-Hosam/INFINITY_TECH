@@ -2,6 +2,7 @@ package com.INFINITY_TECH.INFINITY_TECH.service;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectFileType;
+import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectFileMapper;
@@ -92,12 +93,20 @@ public class ProjectFileService {
         }
     }
 
-    @Transactional
-    public ResponseEntity<Resource> getFile(UUID fileId) {
+    @Transactional(readOnly = true)
+    public ResponseEntity<Resource> getFile(UUID fileId, UUID currentUserId) {
         ProjectFile projectFile = projectFileRepo.findById(fileId)
                 .orElseThrow(() ->
                         CustomResponseException.resourceNotFound("File not found")
                 );
+        Project project = projectFile.getProject();
+        boolean isOwner = currentUserId != null
+                && project.getUser().getId().equals(currentUserId);
+        boolean isPublished = project.getStatus() == ProjectStatus.PUBLISHED;
+
+        if (project.getDeletedAt() != null || (!isPublished && !isOwner)) {
+            throw CustomResponseException.resourceNotFound("File not found");
+        }
         Path root = Paths.get(uploadDir)
                 .toAbsolutePath()
                 .normalize();

@@ -181,4 +181,11 @@ public class ProjectService {
         }
         return projectMapper.toDetailResponse(project);
     }
+
+    @Transactional
+    public void deleteProject(UUID id, UUID projectId) {
+        Project project = projectRepo.getOneFromMyProjects(id, projectId)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
+        project.setDeletedAt(Instant.now());
+    }
 }
