@@ -155,9 +155,8 @@ public class ProjectController {
 
     @DeleteMapping("/{projectId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public GlobalResponse<?> deleteProject(@AuthenticationPrincipal User user,
+    public void deleteProject(@AuthenticationPrincipal User user,
                               @PathVariable UUID projectId) {
         projectService.deleteProject(user.getId(), projectId);
-        return new GlobalResponse<>("Project deleted successfully");
     }
 }
