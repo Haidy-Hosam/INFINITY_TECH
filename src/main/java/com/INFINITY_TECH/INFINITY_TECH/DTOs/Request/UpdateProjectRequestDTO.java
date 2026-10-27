@@ -6,9 +6,10 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
 public record UpdateProjectRequestDTO(
-        @Size(max = 200, message = "Title must not exceed 200 characters")
+        @Size(min = 1, max = 200, message = "Title must be between 1 and 200 characters")
         String title,
 
+        @Size(min = 1, message = "Description must not be empty")
         String description,
 
         UUID categoryId,
@@ -17,5 +18,6 @@ public record UpdateProjectRequestDTO(
 ) {
     public UpdateProjectRequestDTO {
         if (title != null) title = title.trim();
+        if (description != null) description = description.trim();
     }
 }
