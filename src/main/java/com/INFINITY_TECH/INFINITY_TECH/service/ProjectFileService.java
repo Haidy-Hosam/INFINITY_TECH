@@ -36,6 +36,10 @@ public class ProjectFileService {
     @Value("${app.upload-dir}")
     private String uploadDir;
 
+    public static String buildFileUrl(UUID fileId) {
+        return "/projects/files/" + fileId;
+    }
+
     @Transactional
     public ProjectFileResponse upload(UUID userId, UUID projectId, MultipartFile file) {
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
@@ -77,7 +81,7 @@ public class ProjectFileService {
             if (stored.type() == ProjectFileType.IMAGE
                     && project.getThumbnailUrl() == null) {
 
-                project.setThumbnailUrl("/files/" + projectFile.getId());
+                project.setThumbnailUrl(buildFileUrl(projectFile.getId()));
             }
 
             return projectfileMapper.toResponse(projectFile);

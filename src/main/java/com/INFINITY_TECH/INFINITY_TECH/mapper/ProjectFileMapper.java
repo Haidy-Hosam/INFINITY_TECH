@@ -11,7 +11,8 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface ProjectFileMapper {
 
-    @Mapping(target = "url", expression = "java(\"/projects/files/\" + file.getId())")
+    @Mapping(target = "url",
+            expression = "java(com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService.buildFileUrl(file.getId()))")
     ProjectFileResponse toResponse(ProjectFile file);
 
     @Mapping(target = "id", ignore = true)

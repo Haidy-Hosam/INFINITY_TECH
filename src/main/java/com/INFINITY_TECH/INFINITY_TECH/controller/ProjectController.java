@@ -1,6 +1,7 @@
 package com.INFINITY_TECH.INFINITY_TECH.controller;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.UpdateProjectRequestDTO;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectDetailResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
@@ -103,10 +104,10 @@ public class ProjectController {
     }
 
     @GetMapping("/my-projects/{projectId}")
-    public GlobalResponse<ProjectDetailResponse > getOneFromMyProjects(
+    public GlobalResponse<ProjectDetailResponse> getOneFromMyProjects(
             @AuthenticationPrincipal User currentUser,
             @PathVariable UUID projectId) {
-        ProjectDetailResponse  project = projectService.getOneFromMyProjects(currentUser.getId(), projectId);
+        ProjectDetailResponse project = projectService.getOneFromMyProjects(currentUser.getId(), projectId);
         return new GlobalResponse<>(project);
     }
 
@@ -132,7 +133,7 @@ public class ProjectController {
     @PatchMapping("/{projectId}/publish")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeProjectStatus(@AuthenticationPrincipal User user, @PathVariable UUID projectId) {
-        projectService.changeProjectStatus( user.getId() , projectId);
+        projectService.changeProjectStatus(user.getId(), projectId);
     }
 
     @GetMapping("/files/{id}")
@@ -143,8 +144,12 @@ public class ProjectController {
     }
 
 
-    @PutMapping
-    public void editProject() {
+    @PatchMapping("/{projectId}/edit")
+    public GlobalResponse<ProjectDetailResponse> editProject(@AuthenticationPrincipal User user,
+                                                             @PathVariable UUID projectId,
+                                                             @Valid @RequestBody UpdateProjectRequestDTO updateRequest) {
+        return new GlobalResponse<>(
+                projectService.editProject(user.getId(), projectId, updateRequest));
     }
 
     @DeleteMapping
