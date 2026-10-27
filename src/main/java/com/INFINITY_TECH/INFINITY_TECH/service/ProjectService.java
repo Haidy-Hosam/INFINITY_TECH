@@ -150,6 +150,7 @@ public class ProjectService {
         projectRepo.save(project);
     }
 
+    @Transactional
     public ProjectDetailResponse editProject(UUID id, UUID projectId, @Valid UpdateProjectRequestDTO updateRequest) {
         Project project = projectRepo.getOneFromMyProjects(id, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
