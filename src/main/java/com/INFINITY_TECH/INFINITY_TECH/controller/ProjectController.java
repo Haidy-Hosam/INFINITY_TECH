@@ -98,9 +98,10 @@ public class ProjectController {
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getMyProjects(
             @AuthenticationPrincipal User currentUser,
             @RequestParam(defaultValue = "1") @Min(1) int page,
-            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
+            @RequestParam(defaultValue = "newest") String sort) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId(), zeroBasedPage, size);
+        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId(), zeroBasedPage, size , sort);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 

@@ -96,8 +96,15 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size , String sort) {
+        Sort sortBy = switch (sort){
+            case "newest" -> Sort.by(Sort.Direction.DESC , "createdAt");
+            case "oldest" -> Sort.by(Sort.Direction.ASC , "createdAt");
+            case "most-viewed" -> Sort.by(Sort.Direction.DESC, "viewsCount");
+            default -> throw CustomResponseException.badRequest(
+                    "Invalid sort. Allowed: newest, oldest, most-viewed");
+        };
+        Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
         return projectRepo.getMyProjects(userId, pageable)
                 .map(projectMapper::toResponse);
     }
