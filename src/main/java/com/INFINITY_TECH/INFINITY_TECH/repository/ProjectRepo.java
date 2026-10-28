@@ -19,6 +19,15 @@ public interface ProjectRepo extends JpaRepository<Project, UUID> {
     @EntityGraph(attributePaths = "category")
     Page<Project> findByStatusAndDeletedAtIsNull(ProjectStatus status, Pageable pageable);
 
+    @EntityGraph(attributePaths = {"category", "user"})
+    Page<Project> findByStatusAndCategoryIdAndDeletedAtIsNull(
+            ProjectStatus status, UUID categoryId, Pageable pageable);
+
+    Page<Project> findByUserIdAndCategoryIdAndDeletedAtIsNull(
+            UUID userId,
+            UUID categoryId,
+            Pageable pageable
+    );
     @Modifying
     @Query("""
             UPDATE Project p
@@ -32,7 +41,7 @@ public interface ProjectRepo extends JpaRepository<Project, UUID> {
             @Param("status") ProjectStatus status
     );
 
-    @EntityGraph(attributePaths = "category")
+    @EntityGraph(attributePaths = {"category", "user"})
     @Query("""
             SELECT p FROM Project p
             WHERE p.user.id = :user_id

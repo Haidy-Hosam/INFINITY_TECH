@@ -40,7 +40,7 @@ public class ProjectService {
     private final UserRepo userRepo;
 
     @Transactional
-    public Page<ProjectResponse> allProjects(int page, int size , String sort) {
+    public Page<ProjectResponse> allProjects(int page, int size , String sort , UUID categoryId) {
         Sort sortBy = switch (sort.toLowerCase()) {
             case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
             case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt");
@@ -48,8 +48,12 @@ public class ProjectService {
             default -> throw CustomResponseException.badRequest("Invalid sort. Allowed: newest, oldest, most-viewed");
         };
         Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
-        return projectRepo.findByStatusAndDeletedAtIsNull(ProjectStatus.PUBLISHED, pageable)
-                .map(projectMapper::toResponse);
+        Page<Project> projects = (categoryId == null)
+                ? projectRepo.findByStatusAndDeletedAtIsNull(ProjectStatus.PUBLISHED, pageable)
+                : projectRepo.findByStatusAndCategoryIdAndDeletedAtIsNull(
+                ProjectStatus.PUBLISHED, categoryId, pageable);
+
+        return projects.map(projectMapper::toResponse);
     }
 
     @Transactional
@@ -96,7 +100,7 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size , String sort) {
+    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size , String sort , UUID categoryId) {
         Sort sortBy = switch (sort){
             case "newest" -> Sort.by(Sort.Direction.DESC , "createdAt");
             case "oldest" -> Sort.by(Sort.Direction.ASC , "createdAt");
@@ -105,8 +109,11 @@ public class ProjectService {
                     "Invalid sort. Allowed: newest, oldest, most-viewed");
         };
         Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
-        return projectRepo.getMyProjects(userId, pageable)
-                .map(projectMapper::toResponse);
+        Page<Project> projects = (categoryId == null)
+                ? projectRepo.getMyProjects(userId, pageable)
+                : projectRepo.findByUserIdAndCategoryIdAndDeletedAtIsNull(userId, categoryId, pageable);
+
+        return projects.map(projectMapper::toResponse);
     }
 
     @Transactional

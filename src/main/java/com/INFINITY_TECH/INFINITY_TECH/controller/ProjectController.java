@@ -40,9 +40,10 @@ public class ProjectController {
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
-            @RequestParam(defaultValue = "newest") String sort) {
+            @RequestParam(defaultValue = "newest") String sort,
+            @RequestParam(required = false) UUID categoryId) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size , sort);
+        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size , sort , categoryId);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 
@@ -99,9 +100,10 @@ public class ProjectController {
             @AuthenticationPrincipal User currentUser,
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
-            @RequestParam(defaultValue = "newest") String sort) {
+            @RequestParam(defaultValue = "newest") String sort,
+            @RequestParam(required = false) UUID categoryId) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId(), zeroBasedPage, size , sort);
+        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId(), zeroBasedPage, size , sort , categoryId);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 
