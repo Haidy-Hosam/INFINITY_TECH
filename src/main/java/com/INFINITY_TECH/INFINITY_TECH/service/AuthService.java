@@ -32,7 +32,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     @Transactional
-    public GlobalResponse<?> signUp(SignupRequestDTO signupReq) {
+    public void signUp(SignupRequestDTO signupReq) {
         String email = signupReq.email();
         String username = signupReq.username().trim();
 
@@ -58,8 +58,6 @@ public class AuthService {
         newUser.setActive(true);
 
         userRepo.save(newUser);
-
-        return new GlobalResponse<>("");
     }
 
     @Transactional
