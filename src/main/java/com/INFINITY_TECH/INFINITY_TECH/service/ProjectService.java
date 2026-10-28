@@ -105,8 +105,7 @@ public class ProjectService {
             case "newest" -> Sort.by(Sort.Direction.DESC , "createdAt");
             case "oldest" -> Sort.by(Sort.Direction.ASC , "createdAt");
             case "most-viewed" -> Sort.by(Sort.Direction.DESC, "viewsCount");
-            default -> throw CustomResponseException.badRequest(
-                    "Invalid sort. Allowed: newest, oldest, most-viewed");
+            default -> throw CustomResponseException.badRequest("Invalid sort. Allowed: newest, oldest, most-viewed");
         };
         Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
         Page<Project> projects = (categoryId == null)
