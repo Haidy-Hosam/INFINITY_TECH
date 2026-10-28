@@ -39,9 +39,10 @@ public class ProjectController {
     @GetMapping
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
             @RequestParam(defaultValue = "1") @Min(1) int page,
-            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
+            @RequestParam(defaultValue = "newest") String sort) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size);
+        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size , sort);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 

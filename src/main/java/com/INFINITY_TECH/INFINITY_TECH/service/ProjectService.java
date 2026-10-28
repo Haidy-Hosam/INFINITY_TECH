@@ -13,7 +13,6 @@ import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
 import jakarta.persistence.EntityManager;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -41,8 +40,14 @@ public class ProjectService {
     private final UserRepo userRepo;
 
     @Transactional
-    public Page<ProjectResponse> allProjects(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+    public Page<ProjectResponse> allProjects(int page, int size , String sort) {
+        Sort sortBy = switch (sort.toLowerCase()) {
+            case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
+            case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt");
+            case "most_viewed" -> Sort.by(Sort.Direction.DESC, "viewsCount");
+            default -> throw CustomResponseException.badRequest("Invalid sort. Allowed: newest, oldest, most-viewed");
+        };
+        Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
         return projectRepo.findByStatusAndDeletedAtIsNull(ProjectStatus.PUBLISHED, pageable)
                 .map(projectMapper::toResponse);
     }
