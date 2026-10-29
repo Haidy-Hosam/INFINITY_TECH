@@ -16,13 +16,14 @@ import java.util.UUID;
 
 @Repository
 public interface ProjectRepo extends JpaRepository<Project, UUID> {
-    @EntityGraph(attributePaths = "category")
+    @EntityGraph(attributePaths = {"category", "user"})
     Page<Project> findByStatusAndDeletedAtIsNull(ProjectStatus status, Pageable pageable);
 
     @EntityGraph(attributePaths = {"category", "user"})
     Page<Project> findByStatusAndCategoryIdAndDeletedAtIsNull(
             ProjectStatus status, UUID categoryId, Pageable pageable);
 
+    @EntityGraph(attributePaths = {"category", "user"})
     Page<Project> findByUserIdAndCategoryIdAndDeletedAtIsNull(
             UUID userId,
             UUID categoryId,
