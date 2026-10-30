@@ -4,10 +4,8 @@ import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -15,13 +13,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface ProjectRepo extends JpaRepository<Project, UUID> {
-    @EntityGraph(attributePaths = {"category", "user"})
-    Page<Project> findByStatusAndDeletedAtIsNull(ProjectStatus status, Pageable pageable);
+public interface ProjectRepo extends JpaRepository<Project, UUID> ,
+        JpaSpecificationExecutor<Project> {
 
+    @Override
     @EntityGraph(attributePaths = {"category", "user"})
-    Page<Project> findByStatusAndCategoryIdAndDeletedAtIsNull(
-            ProjectStatus status, UUID categoryId, Pageable pageable);
+    Page<Project> findAll(Specification<Project> spec, Pageable pageable);
 
     @EntityGraph(attributePaths = {"category", "user"})
     Page<Project> findByUserIdAndCategoryIdAndDeletedAtIsNull(

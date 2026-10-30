@@ -13,6 +13,7 @@ import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -41,9 +42,10 @@ public class ProjectController {
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size,
             @RequestParam(defaultValue = "newest") String sort,
-            @RequestParam(required = false) UUID categoryId) {
+            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) @Size(max = 100) String search) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size , sort , categoryId);
+        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size , sort , categoryId , search);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 

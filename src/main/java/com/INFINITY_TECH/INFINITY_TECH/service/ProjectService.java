@@ -12,12 +12,14 @@ import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
+import com.INFINITY_TECH.INFINITY_TECH.specification.ProjectSpecs;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,20 +42,22 @@ public class ProjectService {
     private final UserRepo userRepo;
 
     @Transactional
-    public Page<ProjectResponse> allProjects(int page, int size , String sort , UUID categoryId) {
+    public Page<ProjectResponse> allProjects(int page, int size , String sort , UUID categoryId ,String search) {
         Sort sortBy = switch (sort.toLowerCase()) {
             case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
             case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt");
             case "most_viewed" -> Sort.by(Sort.Direction.DESC, "viewsCount");
             default -> throw CustomResponseException.badRequest("Invalid sort. Allowed: newest, oldest, most-viewed");
         };
+        Specification<Project> spec = ProjectSpecs.published();
+        if (categoryId != null) {
+            spec = spec.and(ProjectSpecs.inCategory(categoryId));
+        }
+        if (search != null && !search.isBlank()) {
+            spec = spec.and(ProjectSpecs.matchesSearch(search));
+        }
         Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
-        Page<Project> projects = (categoryId == null)
-                ? projectRepo.findByStatusAndDeletedAtIsNull(ProjectStatus.PUBLISHED, pageable)
-                : projectRepo.findByStatusAndCategoryIdAndDeletedAtIsNull(
-                ProjectStatus.PUBLISHED, categoryId, pageable);
-
-        return projects.map(projectMapper::toResponse);
+        return projectRepo.findAll(spec, pageable).map(projectMapper::toResponse);
     }
 
     @Transactional
