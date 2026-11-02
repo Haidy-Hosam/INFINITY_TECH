@@ -180,7 +180,8 @@ public class ProjectService {
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
 
         if (updateRequest.title() == null && updateRequest.description() == null
-                && updateRequest.categoryId() == null) {
+                && updateRequest.categoryId() == null
+                && updateRequest.thumbnailFileId() == null) {
             throw CustomResponseException.badRequest("No fields to update");
         }
 
