@@ -7,7 +7,10 @@ import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectFileMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
+import com.INFINITY_TECH.INFINITY_TECH.shared.FileUrlBuilder;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -30,13 +33,10 @@ public class ProjectFileService {
     private final ProjectFileRepo projectFileRepo;
     private final FileStorageService fileStorageService;
     private final FileHashService fileHashService;
+    private final FileUrlBuilder fileUrlBuilder;
 
     @Value("${app.upload-dir}")
     private String uploadDir;
-
-    public static String buildFileUrl(UUID fileId) {
-        return "/projects/files/" + fileId;
-    }
 
     @Transactional
     public ProjectFileResponse upload(UUID userId, UUID projectId, MultipartFile file) {
@@ -79,7 +79,7 @@ public class ProjectFileService {
             if (stored.type() == ProjectFileType.IMAGE
                     && project.getThumbnailUrl() == null) {
 
-                project.setThumbnailUrl(buildFileUrl(projectFile.getId()));
+                project.setThumbnailUrl(fileUrlBuilder.buildFileUrl(projectFile.getId()));
             }
 
             return projectfileMapper.toResponse(projectFile);

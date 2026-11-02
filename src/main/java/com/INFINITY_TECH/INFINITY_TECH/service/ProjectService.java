@@ -11,6 +11,7 @@ import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
 import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
+import com.INFINITY_TECH.INFINITY_TECH.shared.FileUrlBuilder;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
 import com.INFINITY_TECH.INFINITY_TECH.specification.ProjectSpecs;
 import jakarta.persistence.EntityManager;
@@ -27,7 +28,6 @@ import java.text.Normalizer;
 import java.time.Instant;
 import java.util.UUID;
 
-import static com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService.buildFileUrl;
 
 
 @RequiredArgsConstructor
@@ -40,6 +40,7 @@ public class ProjectService {
     private final ProjectFileRepo projectFileRepo;
     private final CategoryRepo categoryRepo;
     private final UserRepo userRepo;
+    private final FileUrlBuilder fileUrlBuilder;
 
     @Transactional
     public Page<ProjectResponse> allProjects(int page, int size , String sort , UUID categoryId ,String search) {
@@ -201,7 +202,7 @@ public class ProjectService {
                     .findFirst()
                     .orElseThrow(() -> CustomResponseException.badRequest(
                             "Thumbnail must be an image uploaded to this project"));
-            project.setThumbnailUrl(buildFileUrl(image.getId()));
+            project.setThumbnailUrl(fileUrlBuilder.buildFileUrl(image.getId()));
         }
         return projectMapper.toDetailResponse(project);
     }

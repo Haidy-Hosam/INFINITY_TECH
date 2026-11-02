@@ -4,15 +4,17 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
 import com.INFINITY_TECH.INFINITY_TECH.service.FileStorageService;
+import com.INFINITY_TECH.INFINITY_TECH.shared.FileUrlBuilder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
+@Mapper(componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.ERROR,
+        uses =  FileUrlBuilder.class
+)
 public interface ProjectFileMapper {
-
-    @Mapping(target = "url",
-            expression = "java(com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService.buildFileUrl(file.getId()))")
+    @Mapping(target = "url", source = "id", qualifiedByName = "buildFileUrl")
     ProjectFileResponse toResponse(ProjectFile file);
 
     @Mapping(target = "id", ignore = true)
