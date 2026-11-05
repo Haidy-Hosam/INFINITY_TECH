@@ -21,6 +21,7 @@ public interface ProjectFileMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "fileHash", ignore = true)
+
     @Mapping(target = "project", source = "project")
     @Mapping(target = "fileName", source = "stored.storedName")
     @Mapping(target = "filePath", source = "stored.relativePath")

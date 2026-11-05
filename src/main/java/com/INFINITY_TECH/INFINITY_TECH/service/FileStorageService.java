@@ -40,6 +40,7 @@ public class FileStorageService {
 
 
     private final Path root;
+
     public FileStorageService(
             @Value("${app.upload-dir}") String uploadDir) throws IOException {
         this.root = Path.of(uploadDir).toAbsolutePath().normalize();
@@ -53,7 +54,8 @@ public class FileStorageService {
             String originalName,
             String mimeType,
             long size
-    ) {}
+    ) {
+    }
 
     public ProjectFileType validate(MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -67,7 +69,7 @@ public class FileStorageService {
 
         if (type == null) {
             throw CustomResponseException.badRequest(
-                    "Unsupported file type. Allowed: jpg, png, webp, pdf, stl"
+                    "Unsupported file type. Allowed: jpg, jpeg, png, webp, pdf, stl"
             );
         }
 
@@ -97,7 +99,7 @@ public class FileStorageService {
         return type;
     }
 
-    public StoredFile store(MultipartFile file , ProjectFileType type) {
+    public StoredFile store(MultipartFile file, ProjectFileType type) {
         String originalName = cleanName(file.getOriginalFilename());
         String ext = extensionOf(originalName);
         String storedName = UUID.randomUUID() + "." + ext;
@@ -143,19 +145,16 @@ public class FileStorageService {
     ) {
         return switch (type) {
             case IMAGE -> switch (ext) {
-                case "jpg", "jpeg" ->
-                        startsWith(h, 0xFF, 0xD8, 0xFF);
+                case "jpg", "jpeg" -> startsWith(h, 0xFF, 0xD8, 0xFF);
 
-                case "png" ->
-                        startsWith(
-                                h,
-                                0x89, 0x50, 0x4E, 0x47,
-                                0x0D, 0x0A, 0x1A, 0x0A
-                        );
+                case "png" -> startsWith(
+                        h,
+                        0x89, 0x50, 0x4E, 0x47,
+                        0x0D, 0x0A, 0x1A, 0x0A
+                );
 
-                case "webp" ->
-                        ascii(h, 0, 4).equals("RIFF")
-                                && ascii(h, 8, 4).equals("WEBP");
+                case "webp" -> ascii(h, 0, 4).equals("RIFF")
+                        && ascii(h, 8, 4).equals("WEBP");
 
                 default -> false;
             };
@@ -165,6 +164,7 @@ public class FileStorageService {
             case STL -> isValidStl(h, size);
         };
     }
+
     private boolean isValidStl(byte[] h, long size) {
         if (h.length >= 84) {
             long triangles = ByteBuffer.wrap(h, 80, 4)

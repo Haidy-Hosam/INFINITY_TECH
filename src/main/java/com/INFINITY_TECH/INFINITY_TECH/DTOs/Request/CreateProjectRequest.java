@@ -12,6 +12,7 @@ public record CreateProjectRequest(
         String title,
 
         @NotBlank(message = "Description is required")
+        @Size(max = 2000, message = "Description must not exceed 2000 characters")
         String description,
 
         @NotNull(message = "Category is required")

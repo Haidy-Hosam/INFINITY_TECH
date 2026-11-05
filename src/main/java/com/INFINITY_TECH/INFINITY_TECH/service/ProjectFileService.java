@@ -40,6 +40,8 @@ public class ProjectFileService {
 
     @Transactional
     public ProjectFileResponse upload(UUID userId, UUID projectId, MultipartFile file) {
+        System.out.println("Authenticated userId: " + userId);
+        System.out.println("Requested projectId: " + projectId);
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
 
