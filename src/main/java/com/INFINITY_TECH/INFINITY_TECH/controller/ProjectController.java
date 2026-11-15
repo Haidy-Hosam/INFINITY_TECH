@@ -7,6 +7,7 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectDetailResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
+import com.INFINITY_TECH.INFINITY_TECH.service.ProjectBatchUploadService;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -36,6 +38,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class ProjectController {
     private final ProjectService projectService;
     private final ProjectFileService projectfileService;
+    private final ProjectBatchUploadService projectBatchUploadService;
 
     @GetMapping
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
@@ -126,14 +129,18 @@ public class ProjectController {
     }
 
     @PostMapping(value = "/{projectId}/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public GlobalResponse<ProjectFileResponse> uploadFile(
+    public ResponseEntity<GlobalResponse<List<ProjectFileResponse>>> uploadFiles(
             @AuthenticationPrincipal User currentUser,
             @PathVariable UUID projectId,
-            @RequestParam("file") MultipartFile file) {
-        ProjectFileResponse response =
-                projectfileService.upload(currentUser.getId(), projectId, file);
-        return new GlobalResponse<>(response);
+            @RequestParam("file") List<MultipartFile> files) {
+
+        GlobalResponse<List<ProjectFileResponse>> body =
+                projectBatchUploadService.uploadFiles(currentUser.getId(), projectId, files);
+
+        HttpStatus status = body.getData() == null ? HttpStatus.BAD_REQUEST
+                : body.getErrors() == null ? HttpStatus.CREATED
+                : HttpStatus.OK;
+        return ResponseEntity.status(status).body(body);
     }
 
     @PatchMapping("/{projectId}/publish")

@@ -9,8 +9,6 @@ import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectFileMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.FileUrlBuilder;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -18,6 +16,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Files;
@@ -73,6 +73,21 @@ public class ProjectFileService {
 
         FileStorageService.StoredFile stored = fileStorageService.store(file, type);
 
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager
+                    .registerSynchronization(
+                            new TransactionSynchronization() {
+                                @Override
+                                public void afterCompletion(int status) {
+                                    if (status != STATUS_COMMITTED) {
+                                        fileStorageService.deleteQuietly(
+                                                stored.relativePath()
+                                        );
+                                    }
+                                }
+                            }
+                    );
+        }
         try {
             ProjectFile projectFile = projectfileMapper.toEntity(project, stored);
             projectFile.setFileHash(fileHash);

@@ -8,6 +8,7 @@ import java.util.List;
 public class GlobalResponse<T>{
     public final static String Success = "success";
     public final static String Error = "error";
+    public final static String PartialSuccess = "partial_success";
 
     private final String status;
     private final T data;
@@ -23,6 +24,10 @@ public class GlobalResponse<T>{
         this.data = data;
         this.errors = null;
     }
-
+    public GlobalResponse(T data, List<ErrorItem> errors) {
+        this.status = PartialSuccess;
+        this.data = data;
+        this.errors = errors;
+    }
     public record ErrorItem (String message){}
 }
