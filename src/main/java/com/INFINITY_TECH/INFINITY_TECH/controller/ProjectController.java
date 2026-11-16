@@ -106,9 +106,10 @@ public class ProjectController {
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
             @RequestParam(defaultValue = "newest") String sort,
-            @RequestParam(required = false) UUID categoryId) {
+            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) @Size(max = 100) String search) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId(), zeroBasedPage, size , sort , categoryId);
+        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId(), zeroBasedPage, size , sort , categoryId , search);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 

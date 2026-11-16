@@ -105,19 +105,29 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size , String sort , UUID categoryId) {
+    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size , String sort , UUID categoryId , String search) {
         Sort sortBy = switch (sort){
             case "newest" -> Sort.by(Sort.Direction.DESC , "createdAt");
             case "oldest" -> Sort.by(Sort.Direction.ASC , "createdAt");
             case "most-viewed" -> Sort.by(Sort.Direction.DESC, "viewsCount");
             default -> throw CustomResponseException.badRequest("Invalid sort. Allowed: newest, oldest, most-viewed");
         };
+        Specification<Project> spec =
+                ProjectSpecs.ownedBy(userId)
+                        .and(ProjectSpecs.notDeleted());
+        if (categoryId != null) {
+            spec = spec.and(
+                    ProjectSpecs.inCategory(categoryId)
+            );
+        }
+        if (search != null && !search.isBlank()) {
+            spec = spec.and(
+                    ProjectSpecs.matchesSearch(search)
+            );
+        }
         Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
-        Page<Project> projects = (categoryId == null)
-                ? projectRepo.getMyProjects(userId, pageable)
-                : projectRepo.findByUserIdAndCategoryIdAndDeletedAtIsNull(userId, categoryId, pageable);
-
-        return projects.map(projectMapper::toResponse);
+        return  projectRepo.findAll(spec, pageable)
+                .map(projectMapper::toResponse);
     }
 
     @Transactional

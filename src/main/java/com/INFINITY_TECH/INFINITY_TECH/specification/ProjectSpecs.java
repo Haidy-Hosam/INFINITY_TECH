@@ -40,5 +40,18 @@ public final class ProjectSpecs {
                 .replace("%", "\\%")
                 .replace("_", "\\_");
     }
+
+
+    public static Specification<Project> ownedBy(UUID userId) {
+        return (root, query, cb) ->
+                cb.equal(
+                        root.get("user").get("id"),
+                        userId
+                );
+    }
+    public static Specification<Project> notDeleted() {
+        return (root, query, cb) ->
+                cb.isNull(root.get("deletedAt"));
+    }
 }
 
