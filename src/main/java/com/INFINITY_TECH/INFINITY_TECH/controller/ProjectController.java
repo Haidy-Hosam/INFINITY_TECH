@@ -43,7 +43,7 @@ public class ProjectController {
     @GetMapping
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
             @RequestParam(defaultValue = "1") @Min(1) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size,
+            @RequestParam(defaultValue = "30") @Min(1) @Max(50) int size,
             @RequestParam(defaultValue = "newest") String sort,
             @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) @Size(max = 100) String search) {
@@ -132,7 +132,7 @@ public class ProjectController {
     public ResponseEntity<GlobalResponse<List<ProjectFileResponse>>> uploadFiles(
             @AuthenticationPrincipal User currentUser,
             @PathVariable UUID projectId,
-            @RequestParam("file") List<MultipartFile> files) {
+            @RequestParam("files") List<MultipartFile> files) {
 
         GlobalResponse<List<ProjectFileResponse>> body =
                 projectBatchUploadService.uploadFiles(currentUser.getId(), projectId, files);
