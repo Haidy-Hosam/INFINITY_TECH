@@ -61,45 +61,33 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectDetailResponse getOneProjects(UUID projectId, UUID userId, UUID visitorId) {
+    public ProjectDetailResponse getOneProject(UUID projectId, UUID userId, UUID visitorId) {
         Project project = projectRepo.findById(projectId)
-                .filter(p ->
-                        p.getStatus() == ProjectStatus.PUBLISHED
-                                && p.getDeletedAt() == null
-                )
-                .orElseThrow(() ->
-                        CustomResponseException.resourceNotFound(
-                                "No Project Found"
-                        )
-                );
-        int inserted;
-        if (userId != null) {
-            inserted = projectViewRepo.recordUserView(
-                    UUID.randomUUID(),
-                    projectId,
-                    userId,
-                    Instant.now());
-        } else {
-            inserted = projectViewRepo.recordVisitorView(
-                    UUID.randomUUID(),
-                    projectId,
-                    visitorId,
-                    Instant.now()
-            );
-        }
-        if (inserted == 1) {
-            int updated = projectRepo.incrementViewsCount(
-                    projectId,
-                    ProjectStatus.PUBLISHED
-            );
+                .filter(p -> p.getDeletedAt() == null)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
 
-            if (updated == 0) {
-                throw CustomResponseException.resourceNotFound(
-                        "No Project Found"
-                );
+        boolean isOwner = userId != null && project.getUser().getId().equals(userId);
+        boolean isPublished = project.getStatus() == ProjectStatus.PUBLISHED;
+
+        if (!isPublished && !isOwner) {
+            throw CustomResponseException.resourceNotFound("No Project Found");
+        }
+
+        if (isPublished) {
+            int inserted;
+            if (userId != null) {
+                inserted = projectViewRepo.recordUserView(UUID.randomUUID(), projectId, userId, Instant.now());
+            } else {
+                inserted = projectViewRepo.recordVisitorView(UUID.randomUUID(), projectId, visitorId, Instant.now());
+            }
+            if (inserted == 1) {
+                int updated = projectRepo.incrementViewsCount(projectId, ProjectStatus.PUBLISHED);
+                if (updated == 0) {
+                    throw CustomResponseException.resourceNotFound("No Project Found");
+                }
+                entityManager.refresh(project);
             }
         }
-        entityManager.refresh(project);
         return projectMapper.toDetailResponse(project);
     }
 
@@ -166,25 +154,35 @@ public class ProjectService {
     }
 
     @Transactional
-    public void changeProjectStatus(UUID userId, UUID projectId) {
+    public void changeProjectStatus(UUID userId, UUID projectId, ProjectStatus status) {
         Project project = projectRepo.getOneFromMyProjects(userId, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
-        if (project.getStatus() != ProjectStatus.DRAFT) {
+        if (status == null) {
             throw CustomResponseException.badRequest(
-                    "Only draft projects can be published"
+                    "Project status is required"
             );
         }
-        boolean exists = projectFileRepo.existsByProjectIdAndFileType(
-                projectId,
-                ProjectFileType.STL
-        );
+        if (project.getStatus() == status) {
+            return;
+        }
+        if (status == ProjectStatus.PUBLISHED) {
+            boolean exists = projectFileRepo.existsByProjectIdAndFileType(
+                    projectId,
+                    ProjectFileType.STL
+            );
 
-        if (!exists) {
+            if (!exists) {
+                throw CustomResponseException.badRequest(
+                        "You must upload at least one STL file to publish the project"
+                );
+            }
+
+        } else if (status != ProjectStatus.DRAFT) {
             throw CustomResponseException.badRequest(
-                    "You must upload at least one STL file to publish the project"
+                    "Unsupported project status"
             );
         }
-        project.setStatus(ProjectStatus.PUBLISHED);
+        project.setStatus(status);
         projectRepo.save(project);
     }
 

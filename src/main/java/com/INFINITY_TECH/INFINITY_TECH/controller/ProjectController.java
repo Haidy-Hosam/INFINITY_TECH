@@ -85,7 +85,7 @@ public class ProjectController {
             }
             visitorUuid = UUID.fromString(visitorId);
         }
-        ProjectDetailResponse project = projectService.getOneProjects(projectId, userId, visitorUuid);
+        ProjectDetailResponse project = projectService.getOneProject(projectId, userId, visitorUuid);
         return new GlobalResponse<>(project);
     }
 
@@ -147,10 +147,10 @@ public class ProjectController {
         return ResponseEntity.status(status).body(body);
     }
 
-    @PatchMapping("/{projectId}/publish")
+    @PatchMapping("/{projectId}/status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeProjectStatus(@AuthenticationPrincipal User user, @PathVariable UUID projectId) {
-        projectService.changeProjectStatus(user.getId(), projectId);
+    public void changeProjectStatus(@AuthenticationPrincipal User user, @PathVariable UUID projectId , @RequestParam ProjectStatus status) {
+        projectService.changeProjectStatus(user.getId(), projectId , status);
     }
 
     @GetMapping("/files/{id}")
