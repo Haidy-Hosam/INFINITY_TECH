@@ -29,7 +29,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 
-
 @RequiredArgsConstructor
 @Service
 public class ProjectService {
@@ -43,7 +42,7 @@ public class ProjectService {
     private final FileUrlBuilder fileUrlBuilder;
 
     @Transactional
-    public Page<ProjectResponse> allProjects(int page, int size , String sort , UUID categoryId ,String search) {
+    public Page<ProjectResponse> allProjects(int page, int size, String sort, UUID categoryId, String search) {
         Sort sortBy = switch (sort.toLowerCase()) {
             case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
             case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt");
@@ -105,10 +104,12 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProjectResponse> getMyProjects(UUID userId, int page, int size , String sort , UUID categoryId , String search) {
-        Sort sortBy = switch (sort){
-            case "newest" -> Sort.by(Sort.Direction.DESC , "createdAt");
-            case "oldest" -> Sort.by(Sort.Direction.ASC , "createdAt");
+    public Page<ProjectResponse> getMyProjects(
+            UUID userId, int page, int size, String sort, UUID categoryId, String search, ProjectStatus status
+    ) {
+        Sort sortBy = switch (sort) {
+            case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
+            case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt");
             case "most-viewed" -> Sort.by(Sort.Direction.DESC, "viewsCount");
             default -> throw CustomResponseException.badRequest("Invalid sort. Allowed: newest, oldest, most-viewed");
         };
@@ -125,8 +126,11 @@ public class ProjectService {
                     ProjectSpecs.matchesSearch(search)
             );
         }
+        if (status != null) {
+            spec = spec.and(ProjectSpecs.hasStatus(status));
+        }
         Pageable pageable = PageRequest.of(page, size, sortBy.and(Sort.by("id")));
-        return  projectRepo.findAll(spec, pageable)
+        return projectRepo.findAll(spec, pageable)
                 .map(projectMapper::toResponse);
     }
 
@@ -195,10 +199,10 @@ public class ProjectService {
             throw CustomResponseException.badRequest("No fields to update");
         }
 
-        if(updateRequest.title() != null) {
+        if (updateRequest.title() != null) {
             project.setTitle(updateRequest.title());
         }
-        if(updateRequest.description() != null) {
+        if (updateRequest.description() != null) {
             project.setDescription(updateRequest.description());
         }
         if (updateRequest.categoryId() != null) {

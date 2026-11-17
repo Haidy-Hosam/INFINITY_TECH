@@ -53,5 +53,9 @@ public final class ProjectSpecs {
         return (root, query, cb) ->
                 cb.isNull(root.get("deletedAt"));
     }
+    public static Specification<Project> hasStatus(ProjectStatus status) {
+        return (root, query, cb) ->
+                cb.equal(root.get("status"), status);
+    }
 }
 

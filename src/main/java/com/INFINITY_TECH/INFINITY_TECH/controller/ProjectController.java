@@ -6,6 +6,7 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectDetailResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
+import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectBatchUploadService;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService;
@@ -107,9 +108,11 @@ public class ProjectController {
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
             @RequestParam(defaultValue = "newest") String sort,
             @RequestParam(required = false) UUID categoryId,
-            @RequestParam(required = false) @Size(max = 100) String search) {
+            @RequestParam(required = false) @Size(max = 100) String search,
+            @RequestParam(required = false) ProjectStatus status) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.getMyProjects(currentUser.getId(), zeroBasedPage, size , sort , categoryId , search);
+        Page<ProjectResponse> projects = projectService.getMyProjects(
+                currentUser.getId(), zeroBasedPage, size , sort , categoryId , search, status);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 
