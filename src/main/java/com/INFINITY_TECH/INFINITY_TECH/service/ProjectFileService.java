@@ -95,7 +95,6 @@ public class ProjectFileService {
             projectFileRepo.saveAndFlush(projectFile);
             if (stored.type() == ProjectFileType.IMAGE
                     && project.getThumbnailUrl() == null) {
-
                 project.setThumbnailUrl(fileUrlBuilder.buildFileUrl(projectFile.getId()));
             }
 

@@ -61,4 +61,12 @@ public interface ProjectRepo extends JpaRepository<Project, UUID> ,
             @Param("user_id") UUID userId,
             @Param("project_id") UUID projectId
     );
-}
+
+    long countByUserIdAndDeletedAtIsNull(UUID userId);
+    @Query("""
+    SELECT COALESCE(SUM(p.viewsCount), 0)
+    FROM Project p
+    WHERE p.user.id = :userId
+      AND p.deletedAt IS NULL
+""")
+    long sumViewsByUserId(@Param("userId") UUID userId);}

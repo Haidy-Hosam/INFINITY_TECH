@@ -166,14 +166,33 @@ public class ProjectService {
             return;
         }
         if (status == ProjectStatus.PUBLISHED) {
-            boolean exists = projectFileRepo.existsByProjectIdAndFileType(
-                    projectId,
-                    ProjectFileType.STL
-            );
+            boolean hasStl =
+                    projectFileRepo.existsByProjectIdAndFileType(
+                            projectId,
+                            ProjectFileType.STL
+                    );
 
-            if (!exists) {
+            boolean hasImage =
+                    projectFileRepo.existsByProjectIdAndFileType(
+                            projectId,
+                            ProjectFileType.IMAGE
+                    );
+
+            if (!hasStl && !hasImage) {
+                throw CustomResponseException.badRequest(
+                        "You must upload at least one STL file and one image to publish the project"
+                );
+            }
+
+            if (!hasStl) {
                 throw CustomResponseException.badRequest(
                         "You must upload at least one STL file to publish the project"
+                );
+            }
+
+            if (!hasImage) {
+                throw CustomResponseException.badRequest(
+                        "You must upload at least one image to publish the project"
                 );
             }
 
