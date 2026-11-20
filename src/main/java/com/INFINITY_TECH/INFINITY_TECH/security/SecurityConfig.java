@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/projects/my-projects/{projectId}", "/projects/my-projects").authenticated()
+                        .requestMatchers("/profile").authenticated()
                         .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}","/projects/files/{id}", "/categories").permitAll()
                         .requestMatchers(
                                 "/swagger-ui.html",
