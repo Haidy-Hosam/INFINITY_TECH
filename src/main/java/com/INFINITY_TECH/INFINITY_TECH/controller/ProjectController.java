@@ -176,4 +176,12 @@ public class ProjectController {
                               @PathVariable UUID projectId) {
         projectService.deleteProject(user.getId(), projectId);
     }
+
+    @DeleteMapping("/{projectId}/files/{fileId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProjectFile(@AuthenticationPrincipal User user,
+                              @PathVariable UUID projectId,
+                              @PathVariable UUID fileId) {
+        projectfileService.deleteProjectFile(user.getId(), projectId , fileId);
+    }
 }

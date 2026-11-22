@@ -153,4 +153,30 @@ public class ProjectFileService {
                 )
                 .body(resource);
     }
+
+    @Transactional
+    public void deleteProjectFile(UUID id, UUID projectId , UUID fileId) {
+        Project project = projectRepo.getOneFromMyProjects(id, projectId)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
+
+        ProjectFile projectFile = projectFileRepo.findByIdAndProject_Id(fileId , projectId)
+                .orElseThrow(() -> CustomResponseException.resourceNotFound("No File Found"));
+        String deletedFileUrl =
+                fileUrlBuilder.buildFileUrl(projectFile.getId());
+
+        if (deletedFileUrl.equals(project.getThumbnailUrl())) {
+            project.setThumbnailUrl(null);
+        }
+        projectFileRepo.delete(projectFile);
+        String filePath = projectFile.getFilePath();
+
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        fileStorageService.deleteQuietly(filePath);
+                    }
+                }
+        );
+    }
 }
