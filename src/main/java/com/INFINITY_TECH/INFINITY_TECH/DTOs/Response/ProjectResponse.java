@@ -12,6 +12,7 @@ public record ProjectResponse(
         String status,
         int viewsCount,
         Instant createdAt,
+        Instant deletedAt,
         Instant updatedAt,
         CategoryResponseDTO category,
         UserInfo user

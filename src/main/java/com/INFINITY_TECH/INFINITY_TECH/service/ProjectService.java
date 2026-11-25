@@ -13,6 +13,7 @@ import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.FileUrlBuilder;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
+import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import com.INFINITY_TECH.INFINITY_TECH.specification.ProjectSpecs;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.UUID;
 
 
@@ -244,5 +247,36 @@ public class ProjectService {
         Project project = projectRepo.getOneFromMyProjects(id, projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
         project.setDeletedAt(Instant.now());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProjectResponse> getDeletedProjects(UUID userId, int page, int size) {
+        Instant cutoff = Instant.now()
+                .minus(30, ChronoUnit.DAYS);
+        return projectRepo.getDeletedProjects(userId, cutoff, PageRequest.of(page, size))
+                .map(projectMapper::toResponse);
+    }
+
+    @Transactional
+    public void restoreProject(UUID userId, UUID projectId) {
+
+        Project project = projectRepo
+                .findDeletedProject(userId, projectId)
+                .orElseThrow(() ->
+                        CustomResponseException.resourceNotFound(
+                                "No Deleted Project Found"
+                        )
+                );
+
+        Instant cutoff = Instant.now()
+                .minus(30, ChronoUnit.DAYS);
+
+        if (!project.getDeletedAt().isAfter(cutoff)) {
+            throw CustomResponseException.badRequest(
+                    "The project recovery period has expired"
+            );
+        }
+
+        project.setDeletedAt(null);
     }
 }

@@ -49,7 +49,7 @@ public class ProjectController {
             @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) @Size(max = 100) String search) {
         int zeroBasedPage = page - 1;
-        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size , sort , categoryId , search);
+        Page<ProjectResponse> projects = projectService.allProjects(zeroBasedPage, size, sort, categoryId, search);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 
@@ -112,7 +112,7 @@ public class ProjectController {
             @RequestParam(required = false) ProjectStatus status) {
         int zeroBasedPage = page - 1;
         Page<ProjectResponse> projects = projectService.getMyProjects(
-                currentUser.getId(), zeroBasedPage, size , sort , categoryId , search, status);
+                currentUser.getId(), zeroBasedPage, size, sort, categoryId, search, status);
         return new GlobalResponse<>(PaginatedResponse.from(projects));
     }
 
@@ -149,8 +149,8 @@ public class ProjectController {
 
     @PatchMapping("/{projectId}/status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeProjectStatus(@AuthenticationPrincipal User user, @PathVariable UUID projectId , @RequestParam ProjectStatus status) {
-        projectService.changeProjectStatus(user.getId(), projectId , status);
+    public void changeProjectStatus(@AuthenticationPrincipal User user, @PathVariable UUID projectId, @RequestParam ProjectStatus status) {
+        projectService.changeProjectStatus(user.getId(), projectId, status);
     }
 
     @GetMapping("/files/{id}")
@@ -158,7 +158,7 @@ public class ProjectController {
             @AuthenticationPrincipal User user,
             @PathVariable UUID id
     ) {
-        return projectfileService.getFile(id , user == null ? null : user.getId());
+        return projectfileService.getFile(id, user == null ? null : user.getId());
     }
 
 
@@ -180,8 +180,35 @@ public class ProjectController {
     @DeleteMapping("/{projectId}/files/{fileId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProjectFile(@AuthenticationPrincipal User user,
-                              @PathVariable UUID projectId,
-                              @PathVariable UUID fileId) {
-        projectfileService.deleteProjectFile(user.getId(), projectId , fileId);
+                                  @PathVariable UUID projectId,
+                                  @PathVariable UUID fileId) {
+        projectfileService.deleteProjectFile(user.getId(), projectId, fileId);
+    }
+
+    @GetMapping("/deletedProjects")
+    public GlobalResponse<PaginatedResponse<ProjectResponse>> getDeletedProjects(
+            @AuthenticationPrincipal User user,
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
+        int zeroBasedPage = page - 1;
+        Page<ProjectResponse> projects =
+                projectService.getDeletedProjects(
+                        user.getId(),
+                        zeroBasedPage,
+                        size
+                );
+        return new GlobalResponse<>(PaginatedResponse.from(projects));
+    }
+
+    @PatchMapping("/{projectId}/restore")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restoreProject(
+            @AuthenticationPrincipal User user,
+            @PathVariable UUID projectId
+    ) {
+        projectService.restoreProject(
+                user.getId(),
+                projectId
+        );
     }
 }
