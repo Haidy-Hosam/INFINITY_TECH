@@ -29,6 +29,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .headers(headers -> headers
                         .contentTypeOptions(Customizer.withDefaults())
+                        .cacheControl(Customizer.withDefaults())
+                        .frameOptions(frame -> frame.deny())
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -36,7 +38,26 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/projects/my-projects/{projectId}", "/projects/my-projects").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}","/projects/files/{id}", "/categories").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}","/projects/files/{id}","/projects/{projectId}/download" , "/projects/{projectId}/files/{fileId}/download").permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/categories/addcategory"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/categories/editcategory/{categoryId}"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/categories/{categoryId}"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/categories"
+                        ).permitAll()
                         .requestMatchers(
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",

@@ -113,4 +113,7 @@ public interface ProjectRepo extends JpaRepository<Project, UUID>,
             @Param("userId") UUID userId,
             @Param("projectId") UUID projectId
     );
-}
+    Optional<Project> findByIdAndStatusAndDeletedAtIsNull(
+            UUID projectId,
+            ProjectStatus status
+    );}

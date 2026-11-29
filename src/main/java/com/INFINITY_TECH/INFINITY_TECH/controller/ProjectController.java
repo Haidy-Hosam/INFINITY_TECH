@@ -9,6 +9,7 @@ import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectBatchUploadService;
+import com.INFINITY_TECH.INFINITY_TECH.service.ProjectDownloadService;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService;
 import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
@@ -25,12 +26,16 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/projects")
@@ -40,6 +45,7 @@ public class ProjectController {
     private final ProjectService projectService;
     private final ProjectFileService projectfileService;
     private final ProjectBatchUploadService projectBatchUploadService;
+    private final ProjectDownloadService projectDownloadService;
 
     @GetMapping
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
@@ -211,4 +217,37 @@ public class ProjectController {
                 projectId
         );
     }
+
+    @GetMapping("/{projectId}/download")
+    public void downloadProject(@PathVariable UUID projectId, HttpServletResponse response) throws IOException {
+        var download = projectDownloadService.prepareDownload(projectId);
+
+        response.setContentType("application/zip");
+        response.setHeader(
+                HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.attachment()
+                        .filename(
+                                download.zipName(),
+                                StandardCharsets.UTF_8
+                        )
+                        .build()
+                        .toString()
+        );
+
+        projectDownloadService.writeZip(
+                download,
+                response.getOutputStream()
+        );
+    }
+
+//
+//    @GetMapping("/{projectId}/files/{fileId}/download")
+//    @ResponseStatus(HttpStatus.NO_CONTENT)
+//    public void downloadFileFromProject(
+//            @PathVariable UUID projectId
+//    ) {
+//        projectService.downloadFileFromProject(
+//                projectId
+//        );
+//    }
 }

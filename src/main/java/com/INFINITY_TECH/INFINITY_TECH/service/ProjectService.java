@@ -13,7 +13,6 @@ import com.INFINITY_TECH.INFINITY_TECH.mapper.ProjectMapper;
 import com.INFINITY_TECH.INFINITY_TECH.repository.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.FileUrlBuilder;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
-import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import com.INFINITY_TECH.INFINITY_TECH.specification.ProjectSpecs;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -22,14 +21,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 import java.text.Normalizer;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.UUID;
 
 
 @RequiredArgsConstructor
@@ -96,8 +96,7 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public Page<ProjectResponse> getMyProjects(
-            UUID userId, int page, int size, String sort, UUID categoryId, String search, ProjectStatus status
-    ) {
+            UUID userId, int page, int size, String sort, UUID categoryId, String search, ProjectStatus status) {
         Sort sortBy = switch (sort) {
             case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
             case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt");
@@ -259,7 +258,6 @@ public class ProjectService {
 
     @Transactional
     public void restoreProject(UUID userId, UUID projectId) {
-
         Project project = projectRepo
                 .findDeletedProject(userId, projectId)
                 .orElseThrow(() ->

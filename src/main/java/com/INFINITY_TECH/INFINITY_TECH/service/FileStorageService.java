@@ -15,6 +15,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
@@ -212,5 +214,66 @@ public class FileStorageService {
     private String ascii(byte[] h, int offset, int length) {
         if (h.length < offset + length) return "";
         return new String(h, offset, length, StandardCharsets.US_ASCII);
+    }
+
+    public Path resolveReadableFile(String relativePath) {
+        if (relativePath == null || relativePath.isBlank()) {
+            throw CustomResponseException.resourceNotFound(
+                    "File not found"
+            );
+        }
+        try {
+            Path relative = Path.of(relativePath);
+            if (relative.isAbsolute()) {
+                throw CustomResponseException.badRequest(
+                        "Invalid file path"
+                );
+            }
+            Path filePath = root.resolve(relative).normalize();
+
+            if (!filePath.startsWith(root)) {
+                throw CustomResponseException.badRequest(
+                        "Invalid file path"
+                );
+            }
+
+            Path realRoot = root.toRealPath();
+            Path realFile = filePath.toRealPath();
+
+            if (!realFile.startsWith(realRoot)) {
+                throw CustomResponseException.badRequest(
+                        "Invalid file path"
+                );
+            }
+
+            if (!Files.isRegularFile(realFile)
+                    || !Files.isReadable(realFile)) {
+
+                throw CustomResponseException.resourceNotFound(
+                        "File is unavailable"
+                );
+            }
+
+            return realFile;
+
+        } catch (NoSuchFileException e) {
+
+            throw CustomResponseException.resourceNotFound(
+                    "File not found on server"
+            );
+
+        } catch (InvalidPathException e) {
+
+            throw CustomResponseException.badRequest(
+                    "Invalid file path"
+            );
+
+        } catch (IOException e) {
+
+            throw new CustomResponseException(
+                    "Could not access project file",
+                    HttpStatus.INTERNAL_SERVER_ERROR
+            );
+        }
     }
 }
