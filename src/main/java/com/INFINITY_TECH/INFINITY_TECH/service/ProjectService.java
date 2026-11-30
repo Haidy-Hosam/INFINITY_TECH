@@ -236,8 +236,7 @@ public class ProjectService {
                     .findFirst()
                     .orElseThrow(() -> CustomResponseException.badRequest(
                             "Thumbnail must be an image uploaded to this project"));
-            project.setThumbnailUrl(fileUrlBuilder.buildFileUrl(image.getId()));
-        }
+            project.setThumbnailFile(image);        }
         return projectMapper.toDetailResponse(project);
     }
 

@@ -93,11 +93,11 @@ public class ProjectFileService {
             projectFile.setFileHash(fileHash);
 
             projectFileRepo.saveAndFlush(projectFile);
-            if (stored.type() == ProjectFileType.IMAGE
-                    && project.getThumbnailUrl() == null) {
-                project.setThumbnailUrl(fileUrlBuilder.buildFileUrl(projectFile.getId()));
-            }
+            if (projectFile.getFileType() == ProjectFileType.IMAGE
+                    && project.getThumbnailFile() == null) {
 
+                project.setThumbnailFile(projectFile);
+            }
             return projectfileMapper.toResponse(projectFile);
 
         } catch (RuntimeException e) {
@@ -161,11 +161,11 @@ public class ProjectFileService {
 
         ProjectFile projectFile = projectFileRepo.findByIdAndProject_Id(fileId , projectId)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No File Found"));
-        String deletedFileUrl =
-                fileUrlBuilder.buildFileUrl(projectFile.getId());
+        if (project.getThumbnailFile() != null
+                && project.getThumbnailFile().getId()
+                .equals(projectFile.getId())) {
 
-        if (deletedFileUrl.equals(project.getThumbnailUrl())) {
-            project.setThumbnailUrl(null);
+            project.setThumbnailFile(null);
         }
         projectFileRepo.delete(projectFile);
         String filePath = projectFile.getFilePath();

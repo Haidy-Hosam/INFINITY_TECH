@@ -38,8 +38,9 @@ public class Project {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
-    @Column(name = "thumbnail_url")
-    private String thumbnailUrl;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "thumbnail_file_id")
+    private ProjectFile thumbnailFile;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

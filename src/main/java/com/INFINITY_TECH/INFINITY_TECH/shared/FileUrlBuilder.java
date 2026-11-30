@@ -9,11 +9,11 @@ import java.util.UUID;
 @Component
 public class FileUrlBuilder {
 
-    @Value("${backend_origin}")
-    private String backendOrigin;
-
     @Named("buildFileUrl")
     public String buildFileUrl(UUID fileId) {
-        return backendOrigin + "/projects/files/" + fileId;
+        if (fileId == null) {
+            return null;
+        }
+        return "/projects/files/" + fileId;
     }
 }
