@@ -37,6 +37,10 @@ public class ProjectCleanupService {
                     .map(ProjectFile::getFilePath)
                     .toList();
 
+            project.setThumbnailFile(null);
+
+            projectRepo.flush();
+
             projectRepo.delete(project);
 
             TransactionSynchronizationManager.registerSynchronization(
