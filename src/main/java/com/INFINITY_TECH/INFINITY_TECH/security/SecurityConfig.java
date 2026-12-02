@@ -37,7 +37,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/projects/my-projects/{projectId}", "/projects/my-projects").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/projects/my-projects/{projectId}", "/projects/my-projects" ,"/projects/deletedProjects").authenticated()
                         .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}","/projects/files/{id}","/projects/{projectId}/download" , "/projects/{projectId}/files/{fileId}/download").permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
