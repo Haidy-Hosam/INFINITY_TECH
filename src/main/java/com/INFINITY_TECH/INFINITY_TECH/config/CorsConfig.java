@@ -17,7 +17,7 @@ public class CorsConfig {
 
         config.setAllowedOrigins(
                 List.of("http://localhost:5173",
-                        "https://assured-abc-differences-searching.trycloudflare.com"
+                        "https://sin-examination-whenever-gulf.trycloudflare.com"
                 )
         );
 
