@@ -115,9 +115,12 @@ public class ProjectFileService {
         Project project = projectFile.getProject();
         boolean isOwner = currentUserId != null
                 && project.getUser().getId().equals(currentUserId);
-        boolean isPublished = project.getStatus() == ProjectStatus.PUBLISHED;
 
-        if (project.getDeletedAt() != null || (!isPublished && !isOwner)) {
+        boolean isPublic =
+                project.getStatus() == ProjectStatus.PUBLISHED
+                        && project.getDeletedAt() == null;
+
+        if (!isPublic && !isOwner) {
             throw CustomResponseException.resourceNotFound("File not found");
         }
         Path root = Paths.get(uploadDir)
