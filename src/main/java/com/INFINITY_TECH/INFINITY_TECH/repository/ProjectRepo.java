@@ -67,6 +67,7 @@ public interface ProjectRepo extends JpaRepository<Project, UUID>,
             @Param("user_id") UUID userId,
             @Param("project_id") UUID projectId
     );
+
     long countByUserIdAndDeletedAtIsNull(UUID userId);
 
 
@@ -104,16 +105,41 @@ public interface ProjectRepo extends JpaRepository<Project, UUID>,
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-    SELECT p FROM Project p
-    WHERE p.id = :projectId
-      AND p.user.id = :userId
-      AND p.deletedAt IS NOT NULL
-""")
+                SELECT p FROM Project p
+                WHERE p.id = :projectId
+                  AND p.user.id = :userId
+                  AND p.deletedAt IS NOT NULL
+            """)
     Optional<Project> findDeletedProject(
             @Param("userId") UUID userId,
             @Param("projectId") UUID projectId
     );
+
+
     Optional<Project> findByIdAndStatusAndDeletedAtIsNull(
             UUID projectId,
             ProjectStatus status
-    );}
+    );
+    // ====================================================================
+    @Query("""
+            SELECT p.id FROM Project p
+            WHERE p.deletedAt IS NOT NULL
+              AND p.deletedAt <= :cutoff
+            """)
+    List<UUID> findExpiredDeletedProjectIds(
+            @Param("cutoff") Instant cutoff
+    );
+
+    // ====================================================================
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT p FROM Project p
+            WHERE p.id = :projectId
+              AND p.deletedAt IS NOT NULL
+              AND p.deletedAt <= :cutoff
+            """)
+    Optional<Project> findExpiredProjectForUpdate(
+            @Param("projectId") UUID projectId,
+            @Param("cutoff") Instant cutoff
+    );
+}
