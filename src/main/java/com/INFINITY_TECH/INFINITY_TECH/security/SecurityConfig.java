@@ -1,5 +1,6 @@
 package com.INFINITY_TECH.INFINITY_TECH.security;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -36,6 +37,10 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
+
                         .requestMatchers("/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/projects/my-projects/{projectId}", "/projects/my-projects" ,"/projects/deletedProjects").authenticated()
                         .requestMatchers(HttpMethod.GET, "/projects", "/projects/{projectId}","/projects/files/{id}","/projects/{projectId}/download" , "/projects/{projectId}/files/{fileId}/download").permitAll()
