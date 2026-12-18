@@ -76,7 +76,7 @@ public class ProjectService {
             throw CustomResponseException.resourceNotFound("No Project Found");
         }
 
-        if (isPublished) {
+        if (isPublished  && !isOwner) {
             int inserted;
             if (userId != null) {
                 inserted = projectViewRepo.recordUserView(UUID.randomUUID(), projectId, userId, Instant.now());
