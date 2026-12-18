@@ -3,7 +3,7 @@ package com.INFINITY_TECH.INFINITY_TECH.mapper;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.ProjectFile;
-import com.INFINITY_TECH.INFINITY_TECH.service.FileStorageService;
+import com.INFINITY_TECH.INFINITY_TECH.service.ProjectServices.FileStorageService;
 import com.INFINITY_TECH.INFINITY_TECH.shared.FileUrlBuilder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

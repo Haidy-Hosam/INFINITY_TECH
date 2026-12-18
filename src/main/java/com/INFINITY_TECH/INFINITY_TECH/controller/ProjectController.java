@@ -2,16 +2,10 @@ package com.INFINITY_TECH.INFINITY_TECH.controller;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.UpdateProjectRequestDTO;
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.PaginatedResponse;
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectDetailResponse;
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectFileResponse;
-import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.ProjectResponse;
+import com.INFINITY_TECH.INFINITY_TECH.DTOs.Response.*;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import com.INFINITY_TECH.INFINITY_TECH.entity.User;
-import com.INFINITY_TECH.INFINITY_TECH.service.ProjectBatchUploadService;
-import com.INFINITY_TECH.INFINITY_TECH.service.ProjectDownloadService;
-import com.INFINITY_TECH.INFINITY_TECH.service.ProjectFileService;
-import com.INFINITY_TECH.INFINITY_TECH.service.ProjectService;
+import com.INFINITY_TECH.INFINITY_TECH.service.ProjectServices.*;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.GlobalResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -46,6 +40,7 @@ public class ProjectController {
     private final ProjectFileService projectfileService;
     private final ProjectBatchUploadService projectBatchUploadService;
     private final ProjectDownloadService projectDownloadService;
+    private final ProjectLikeService projectLikeService;
 
     @GetMapping
     public GlobalResponse<PaginatedResponse<ProjectResponse>> getAllProjects(
@@ -250,4 +245,21 @@ public class ProjectController {
 //                projectId
 //        );
 //    }
+
+
+    @PostMapping("/{projectId}/like")
+    public GlobalResponse<ProjectLikeResponseDTO> likeProject(
+            @PathVariable UUID projectId,
+            @AuthenticationPrincipal User currentUser)
+    {
+        return new GlobalResponse<>(projectLikeService.likeProject(projectId, currentUser));
+    }
+
+    @DeleteMapping("/{projectId}/like")
+    public GlobalResponse<ProjectLikeResponseDTO> unlikeProject(
+            @PathVariable UUID projectId,
+            @AuthenticationPrincipal User currentUser)
+    {
+        return new GlobalResponse<>(projectLikeService.dislikeProject(projectId, currentUser));
+    }
 }

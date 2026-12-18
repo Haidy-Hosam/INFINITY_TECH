@@ -1,5 +1,6 @@
 package com.INFINITY_TECH.INFINITY_TECH.entity;
 
+import org.hibernate.annotations.Formula;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -48,6 +49,9 @@ public class Project {
 
     @Column(name = "views_count", nullable = false)
     private int viewsCount;
+
+    @Formula("(SELECT COUNT(*) FROM project_likes l WHERE l.project_id = id)")
+    private long likesCount;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

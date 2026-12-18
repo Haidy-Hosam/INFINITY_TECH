@@ -1,8 +1,7 @@
-package com.INFINITY_TECH.INFINITY_TECH.service;
+package com.INFINITY_TECH.INFINITY_TECH.service.ProjectServices;
 
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectFileType;
 import com.INFINITY_TECH.INFINITY_TECH.shared.exception.CustomResponseException;
-import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

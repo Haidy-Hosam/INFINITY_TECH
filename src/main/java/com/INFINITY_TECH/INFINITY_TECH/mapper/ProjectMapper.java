@@ -51,6 +51,7 @@ public interface ProjectMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "deletedAt", ignore = true)
     @Mapping(target = "likes", ignore = true)
+    @Mapping(target = "likesCount", ignore = true)
     @Mapping(target = "comments", ignore = true)
     @Mapping(target = "files", ignore = true)
     @Mapping(target = "projectTags", ignore = true)

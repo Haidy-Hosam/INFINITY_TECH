@@ -12,6 +12,7 @@ public record ProjectDetailResponse(
         String thumbnailUrl,
         String status,
         int viewsCount,
+        long likesCount,
         Instant createdAt,
         Instant updatedAt,
         ProjectResponse.UserInfo user,

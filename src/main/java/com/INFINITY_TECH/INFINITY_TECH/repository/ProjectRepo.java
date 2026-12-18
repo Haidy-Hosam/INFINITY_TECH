@@ -18,8 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface ProjectRepo extends JpaRepository<Project, UUID>,
-        JpaSpecificationExecutor<Project> {
+public interface ProjectRepo extends JpaRepository<Project, UUID>, JpaSpecificationExecutor<Project> {
 
     @Override
     @EntityGraph(attributePaths = {"category", "user"})

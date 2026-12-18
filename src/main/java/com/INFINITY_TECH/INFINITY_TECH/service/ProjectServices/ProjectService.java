@@ -1,4 +1,4 @@
-package com.INFINITY_TECH.INFINITY_TECH.service;
+package com.INFINITY_TECH.INFINITY_TECH.service.ProjectServices;
 
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.CreateProjectRequest;
 import com.INFINITY_TECH.INFINITY_TECH.DTOs.Request.UpdateProjectRequestDTO;

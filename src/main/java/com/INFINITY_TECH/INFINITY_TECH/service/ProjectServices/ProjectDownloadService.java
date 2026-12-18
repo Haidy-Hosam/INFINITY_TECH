@@ -1,4 +1,4 @@
-package com.INFINITY_TECH.INFINITY_TECH.service;
+package com.INFINITY_TECH.INFINITY_TECH.service.ProjectServices;
 
 import com.INFINITY_TECH.INFINITY_TECH.entity.Project;
 import com.INFINITY_TECH.INFINITY_TECH.entity.Enum.ProjectStatus;
