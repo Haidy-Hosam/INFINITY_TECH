@@ -23,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -48,18 +49,26 @@ public class ProjectFileService {
         ProjectFileType type = fileStorageService.validate(file);
         String fileHash = fileHashService.calculateSha256(file);
 
-        boolean alreadyExists =
-                projectFileRepo.existsByProject_IdAndFileHash(
-                        projectId,
-                        fileHash
-                );
+//        boolean alreadyExists =
+//                projectFileRepo.existsByProject_IdAndFileHash(
+//                        projectId,
+//                        fileHash
+//                );
+//
+//        if (alreadyExists) {
+//            throw new CustomResponseException(
+//                    "This file has already been uploaded to this project",
+//                    HttpStatus.CONFLICT
+//            );
+//        }
 
-        if (alreadyExists) {
-            throw new CustomResponseException(
-                    "This file has already been uploaded to this project",
-                    HttpStatus.CONFLICT
-            );
+        Optional<ProjectFile> existing =
+                projectFileRepo.findByProject_IdAndFileHash(projectId, fileHash);
+
+        if (existing.isPresent()) {
+            return projectfileMapper.toResponse(existing.get());
         }
+
         long count = projectFileRepo.countByProjectIdAndFileType(
                 projectId,
                 type
