@@ -54,6 +54,5 @@ public interface ProjectMapper {
     @Mapping(target = "likesCount", ignore = true)
     @Mapping(target = "comments", ignore = true)
     @Mapping(target = "files", ignore = true)
-    @Mapping(target = "projectTags", ignore = true)
     Project toEntity(CreateProjectRequest request);
 }

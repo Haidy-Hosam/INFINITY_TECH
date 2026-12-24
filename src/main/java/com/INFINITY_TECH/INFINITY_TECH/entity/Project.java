@@ -72,9 +72,6 @@ public class Project {
     @OrderBy("createdAt DESC")
     private List<ProjectFile> files = new ArrayList<>();
 
-    @OneToMany(mappedBy = "project",    cascade = CascadeType.REMOVE)
-    private List<ProjectTag> projectTags = new ArrayList<>();
-
     @PrePersist
     void onCreate() {
         Instant now = Instant.now();
