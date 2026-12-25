@@ -66,10 +66,12 @@ public class ProjectService {
     @Transactional
     public ProjectDetailResponse getOneProject(UUID projectId, UUID userId, UUID visitorId) {
         Project project = projectRepo.findById(projectId)
-                .filter(p -> p.getDeletedAt() == null)
                 .orElseThrow(() -> CustomResponseException.resourceNotFound("No Project Found"));
 
         boolean isOwner = userId != null && project.getUser().getId().equals(userId);
+        if (project.getDeletedAt() != null && !isOwner) {
+            throw CustomResponseException.resourceNotFound("No Project Found");
+        }
         boolean isPublished = project.getStatus() == ProjectStatus.PUBLISHED;
 
         if (!isPublished && !isOwner) {
